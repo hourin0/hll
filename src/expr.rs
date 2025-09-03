@@ -1,5 +1,7 @@
 use std::fmt::Display;
 
+use crate::runtime::RuntimeDict;
+
 #[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct FnCall {
@@ -41,23 +43,48 @@ impl Display for Expr {
 }
 
 impl Expr {
-    pub fn eval(&self) -> Expr {
+    pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
         match self {
             Expr::Block(exprs) => {
                 let mut final_result = Expr::default();
 
                 for e in &exprs.exprs {
-                    final_result = e.eval()
+                    final_result = e.eval(rt)
                 }
 
                 final_result
             }
 
+            Expr::Identifier(x) => {
+
+                if let Some(binding) = rt.get(x) {
+                    // gugugaga
+                    binding.clone().eval(rt)
+                } else {
+                    panic!("unbound identifier");
+                }
+            }
+
             Expr::Call(call) => {
                 match call.callee.as_str() {
+                    "global" => {
+                        if call.args.len() < 2 {
+                            panic!();
+                        }
+
+                        let name = match &call.args[0] {
+                            Expr::Identifier(s) => s.clone(),
+                            _ => panic!("can only bind to an identifier")
+                        };
+
+                        rt.set(name, call.args[1].clone());
+
+                        Expr::None
+                    },
+
                     "print" => {
                         for arg in &call.args {
-                            println!("{}", arg.eval())
+                            println!("{}", arg.eval(rt))
                         }
                         Expr::None
                     },
@@ -65,7 +92,7 @@ impl Expr {
                     "add" => {
                         let mut total = 0.0;
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval() {
+                            if let Expr::Number(n) = arg.eval(rt) {
                                 total += n;
                             } else {
                                 panic!("expected number");
@@ -77,7 +104,7 @@ impl Expr {
                     "sub" => {
                         let mut total = 0.0;
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval() {
+                            if let Expr::Number(n) = arg.eval(rt) {
                                 total -= n;
                             } else {
                                 panic!("expected number");
@@ -90,7 +117,7 @@ impl Expr {
                         let mut first = true;
                         let mut total = 0.0;
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval() {
+                            if let Expr::Number(n) = arg.eval(rt) {
                                 if first {
                                     total = n;
                                     first = false;
@@ -108,7 +135,7 @@ impl Expr {
                         let mut first = true;
                         let mut total = 0.0;
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval() {
+                            if let Expr::Number(n) = arg.eval(rt) {
                                 if first {
                                     total = n;
                                     first = false;
@@ -120,6 +147,11 @@ impl Expr {
                             }
                         }
                         Expr::Number(total)
+                    }
+
+                    s if rt.get(s).is_some() => {
+                        // gugugaga
+                        rt.get(s).unwrap().clone().eval(rt)
                     }
 
                     _ => panic!("unknown call {}", call.callee),

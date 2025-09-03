@@ -2,13 +2,15 @@ use logos::Logos;
 
 mod expr;
 mod parser;
+mod runtime;
 mod tokens;
 
 fn main() {
     let src = r#"
     {
+        global(x 3);
         print("Hello World");
-        print(add(34.3 div(8 4)));
+        print(x);
     }
     "#;
 
@@ -36,6 +38,7 @@ fn main() {
     println!("{:?}", expr);
     */
 
-    expr.eval();
+    let mut rt = runtime::RuntimeDict::default();
+    expr.eval(&mut rt);
 }
 
