@@ -4,12 +4,12 @@ mod tokens;
 
 fn main() {
     let src = r#"
-        let x = 5;
+        let x = 5.147598;
     "#;
 
     let mut lexer = tokens::Tokens::lexer(src);
 
     while let Some(token) = lexer.next() {
-        println!("{:?} -> {:?}", token, lexer.slice());
+        println!("{:?}", token);
     }
 }
