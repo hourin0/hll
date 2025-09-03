@@ -19,23 +19,22 @@ pub enum Tokens {
     #[regex("\"[^\"]*\"", |x| x.slice().to_owned())]
     StringLiteral(String),
 
-    #[token(";")]
-    Semicolon,
+    #[token(";")] Semicolon,
 
     #[token("local")]
     Local,
 
-    #[token("=")]
-    Assign,
+    #[token("=")] Assign,
+    #[token("+")] Add,
+    #[token("-")] Minus,
+    #[token("/")] Div,
+    #[token("*")] Mul,
 
     #[token("print")]
     Print,
 
-    #[token("(")]
-    ParenOpen,
-
-    #[token(")")]
-    ParenClose,
+    #[token("(")] ParenOpen,
+    #[token(")")] ParenClose,
 
     #[regex("[a-zA-Z_][0-9a-zA-Z_]*", |x| x.slice().to_owned())]
     Identifier(String),
