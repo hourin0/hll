@@ -1,6 +1,7 @@
 #[allow(dead_code)]
 #[derive(Debug)]
 pub struct FnCall {
+    pub callee: String,
     pub args: Vec<Expr>
 }
 
@@ -10,6 +11,7 @@ pub enum Expr {
     #[default]
     None,
 
+    Identifier(String),
     Number(f32),
     String(String),
 

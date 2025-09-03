@@ -1,4 +1,4 @@
-use crate::{expr::{Expr}, tokens::Tokens};
+use crate::{expr::{Expr, FnCall}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -29,16 +29,50 @@ impl Parser {
         }
     }
 
-    pub fn parse(&mut self) -> Result<Expr, &'static str> {
-        let mut root = Expr::default();
+    fn parse_call(&mut self, name: &str) -> Result<Expr, &'static str> {
+        self.next();
+        let mut args: Vec<Expr> = vec![];
 
-        while let Some(token) = self.next() {
+        while let Some(token) = self.peek() {
             match token {
-                _ => continue,
+                Tokens::ParenClose => {
+                    self.next();
+                    break;
+                }
+
+                _ => {
+                    let arg = self.parse().unwrap();
+                    args.push(arg);
+                }
             }
         }
 
-        Ok(root)
+        Ok(Expr::Call(Box::new(FnCall {
+            callee: name.to_string(),
+            args
+        })))
+    }
+
+    pub fn parse(&mut self) -> Result<Expr, &'static str> {
+        match self.next() {
+            Some(Tokens::StringLiteral(string)) =>
+                Ok(Expr::String(string.to_string())),
+
+            Some(Tokens::Number(num)) =>
+                Ok(Expr::Number(*num)),
+
+            Some(Tokens::Semicolon) => Ok(Expr::None),
+
+            Some(Tokens::Identifier(what)) => {
+                let name = what.clone();
+                match self.peek() {
+                    Some(&Tokens::ParenOpen) => self.parse_call(&name),
+                    _ => Ok(Expr::Identifier(name))
+                }
+            },
+
+            _ => Err("unexpected token"),
+        }
     }
 }
 
