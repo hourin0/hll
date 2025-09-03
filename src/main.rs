@@ -1,5 +1,7 @@
 use logos::Logos;
 
+mod expr;
+mod parser;
 mod tokens;
 
 fn main() {
