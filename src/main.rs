@@ -8,7 +8,7 @@ fn main() {
     let src = r#"
     {
         print("Hello World");
-        print(add(3 div(8 4)));
+        print(add(34.3 div(8 4)));
     }
     "#;
 

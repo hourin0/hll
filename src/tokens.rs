@@ -13,7 +13,7 @@ pub enum Tokens {
     #[token("false", |_| false)]
     Bool(bool),
 
-    #[regex(r"-?[0-9]\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
+    #[regex(r"-?[0-9]*\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
     Number(f32),
 
     #[regex("\"[^\"]*\"", |x| x.slice().to_owned())]
