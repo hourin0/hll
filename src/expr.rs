@@ -1,24 +1,18 @@
+#[allow(dead_code)]
 #[derive(Debug)]
-pub struct UnaryOp {
-    expr: Expr,
+pub struct FnCall {
+    pub args: Vec<Expr>
 }
 
-#[derive(Debug)]
-pub struct BinaryOp {
-    lhs: Expr,
-    rhs: Expr
-}
-
-#[derive(Debug)]
+#[allow(dead_code)]
+#[derive(Debug, Default)]
 pub enum Expr {
+    #[default]
+    None,
+
     Number(f32),
     String(String),
 
-    Print(Box<UnaryOp>),
-
-    Add(Box<BinaryOp>),
-    Sub(Box<BinaryOp>),
-    Mul(Box<BinaryOp>),
-    Div(Box<BinaryOp>),
+    Call(Box<FnCall>),
 }
 

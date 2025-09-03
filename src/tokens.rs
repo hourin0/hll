@@ -21,18 +21,6 @@ pub enum Tokens {
 
     #[token(";")] Semicolon,
 
-    #[token("local")]
-    Local,
-
-    #[token("=")] Assign,
-    #[token("+")] Add,
-    #[token("-")] Minus,
-    #[token("/")] Div,
-    #[token("*")] Mul,
-
-    #[token("print")]
-    Print,
-
     #[token("(")] ParenOpen,
     #[token(")")] ParenClose,
 

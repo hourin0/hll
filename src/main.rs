@@ -6,11 +6,10 @@ mod tokens;
 
 fn main() {
     let src = r#"
-        local x = 5.147598;
         print("hello world");
     "#;
 
-    let mut ops: Vec<_> = tokens::Tokens::lexer(src)
+    let ops: Vec<_> = tokens::Tokens::lexer(src)
         .collect::<Result<_, _>>()
         .unwrap();
 
