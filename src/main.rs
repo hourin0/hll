@@ -8,9 +8,14 @@ mod tokens;
 fn main() {
     let src = r#"
     {
-        global(x 3);
-        print("Hello World");
-        print(x);
+        // Note: semicolons aren't necessary.
+        global(message "i love metal gear solid");
+        global(main {
+            print("gugugaga");
+            print(message);
+        });
+
+        main();
     }
     "#;
 

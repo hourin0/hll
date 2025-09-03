@@ -78,6 +78,9 @@ impl Parser {
 
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
+            // Ignore comment (and macros, for now)
+            Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::None),
+
             Some(Tokens::StringLiteral(string)) =>
                 Ok(Expr::String(string.to_owned())),
 
