@@ -13,9 +13,11 @@ fn main() {
         .collect::<Result<_, _>>()
         .unwrap();
 
+    /*
     for token in &ops {
         println!("{:?}", token);
     }
+    */
 
     let mut parser = parser::Parser::new(ops);
     let expr = match parser.parse() {
@@ -26,7 +28,11 @@ fn main() {
         }
     };
 
+    /*
     println!("AST:");
     println!("{:?}", expr);
+    */
+
+    expr.eval();
 }
 
