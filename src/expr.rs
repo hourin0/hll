@@ -68,6 +68,42 @@ impl Expr {
                         Expr::Number(total)
                     }
 
+                    "mul" => {
+                        let mut first = true;
+                        let mut total = 0.0;
+                        for arg in &call.args {
+                            if let Expr::Number(n) = arg.eval() {
+                                if first {
+                                    total = n;
+                                    first = false;
+                                } else {
+                                    total *= n;
+                                }
+                            } else {
+                                panic!("expected number");
+                            }
+                        }
+                        Expr::Number(total)
+                    }
+
+                    "div" => {
+                        let mut first = true;
+                        let mut total = 0.0;
+                        for arg in &call.args {
+                            if let Expr::Number(n) = arg.eval() {
+                                if first {
+                                    total = n;
+                                    first = false;
+                                } else {
+                                    total /= n;
+                                }
+                            } else {
+                                panic!("expected number");
+                            }
+                        }
+                        Expr::Number(total)
+                    }
+
                     _ => panic!("unknown call {}", call.callee),
                 }
             }

@@ -6,7 +6,7 @@ mod tokens;
 
 fn main() {
     let src = r#"
-        print("hello world");
+        print(add(3 div(8 4)));
     "#;
 
     let ops: Vec<_> = tokens::Tokens::lexer(src)
