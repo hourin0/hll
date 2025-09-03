@@ -19,6 +19,9 @@ pub enum Tokens {
     #[regex("\"[^\"]*\"", |x| x.slice().to_owned())]
     StringLiteral(String),
 
+    #[token("{")] BlockOpen,
+    #[token("}")] BlockClose,
+
     #[token(";")] Semicolon,
 
     #[token("(")] ParenOpen,

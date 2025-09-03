@@ -1,4 +1,4 @@
-use crate::{expr::{Expr, FnCall}, tokens::Tokens};
+use crate::{expr::{Block, Expr, FnCall}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -53,10 +53,36 @@ impl Parser {
         })))
     }
 
+    pub fn parse_block(&mut self) -> Result<Expr, &'static str> {
+        let mut exprs: Vec<Expr> = vec![];
+
+        while let Some(token) = self.peek() {
+            match token {
+                Tokens::BlockClose => {
+                    self.next();
+                    break;
+                },
+                _ => {
+                    let expr = self.parse().unwrap();
+                    exprs.push(expr);
+                }
+            }
+        }
+
+        Ok(Expr::Block(
+            Box::new(
+                Block{exprs}
+            )
+        ))
+    }
+
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
+        println!("{:?}", self.peek());
         match self.next() {
             Some(Tokens::StringLiteral(string)) =>
                 Ok(Expr::String(string.to_string())),
+
+            Some(Tokens::BlockOpen) => self.parse_block(),
 
             Some(Tokens::Number(num)) =>
                 Ok(Expr::Number(*num)),

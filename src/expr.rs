@@ -8,6 +8,12 @@ pub struct FnCall {
 }
 
 #[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct Block {
+    pub exprs: Vec<Expr>
+}
+
+#[allow(dead_code)]
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
@@ -17,6 +23,7 @@ pub enum Expr {
     Number(f32),
     String(String),
 
+    Block(Box<Block>),
     Call(Box<FnCall>),
 }
 
@@ -27,6 +34,7 @@ impl Display for Expr {
             Expr::String(st) => write!(f, "{}", st),
             Expr::Call(c) => write!(f, "call:{}", &c.callee),
             Expr::Identifier(id) => write!(f, "iden:{}", &id),
+            Expr::Block(_) => write!(f, "block"),
             Expr::None => write!(f, "None"),
         }
     }
@@ -35,6 +43,16 @@ impl Display for Expr {
 impl Expr {
     pub fn eval(&self) -> Expr {
         match self {
+            Expr::Block(exprs) => {
+                let mut final_result = Expr::default();
+
+                for e in &exprs.exprs {
+                    final_result = e.eval()
+                }
+
+                final_result
+            }
+
             Expr::Call(call) => {
                 match call.callee.as_str() {
                     "print" => {
