@@ -48,7 +48,7 @@ impl Parser {
         }
 
         Ok(Expr::Call(Box::new(FnCall {
-            callee: name.to_string(),
+            callee: name.to_owned(),
             args
         })))
     }
@@ -77,10 +77,9 @@ impl Parser {
     }
 
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
-        println!("{:?}", self.peek());
         match self.next() {
             Some(Tokens::StringLiteral(string)) =>
-                Ok(Expr::String(string.to_string())),
+                Ok(Expr::String(string.to_owned())),
 
             Some(Tokens::BlockOpen) => self.parse_block(),
 
