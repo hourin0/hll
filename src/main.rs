@@ -4,7 +4,8 @@ mod tokens;
 
 fn main() {
     let src = r#"
-        let x = 5.147598;
+        local x = 5.147598;
+        print("hello world");
     "#;
 
     let mut lexer = tokens::Tokens::lexer(src);
