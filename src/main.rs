@@ -10,9 +10,24 @@ fn main() {
         print("hello world");
     "#;
 
-    let mut lexer = tokens::Tokens::lexer(src);
+    let mut ops: Vec<_> = tokens::Tokens::lexer(src)
+        .collect::<Result<_, _>>()
+        .unwrap();
 
-    while let Some(token) = lexer.next() {
+    for token in &ops {
         println!("{:?}", token);
     }
+
+    let mut parser = parser::Parser::new(ops);
+    let expr = match parser.parse() {
+        Ok(expr) => expr,
+        Err(what) => {
+            eprintln!("{}", what);
+            panic!()
+        }
+    };
+
+    println!("AST:");
+    println!("{:?}", expr);
 }
+
