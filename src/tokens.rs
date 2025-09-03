@@ -16,7 +16,12 @@ pub enum Tokens {
     #[regex(r"-?[0-9]*\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
     Number(f32),
 
-    #[regex("\"[^\"]*\"", |x| x.slice().to_owned())]
+    #[regex("\"[^\"]*\"", |x| {
+        let mut strl = x.slice().to_owned();
+        strl.pop();
+        strl.remove(0);
+        strl
+    })]
     StringLiteral(String),
 
     #[token("{")] BlockOpen,
