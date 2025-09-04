@@ -9,13 +9,17 @@ fn main() {
     let src = r#"
     {
         // Note: semicolons aren't necessary.
-        global(message "i love metal gear solid");
-        global(main {
+        decl(message "i love metal gear solid");
+        decl(x 5);
+        decl(y 6);
+        decl(main {
+            print(add(x y));
             print("gugugaga");
             print(message);
         });
 
         main();
+        print(main);
     }
     "#;
 

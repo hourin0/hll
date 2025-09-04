@@ -2,20 +2,23 @@ use std::fmt::Display;
 
 use crate::runtime::RuntimeDict;
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct FnCall {
     pub callee: String,
     pub args: Vec<Expr>
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct Block {
     pub exprs: Vec<Expr>
 }
 
-#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct Declaration {
+    pub name: String,
+    pub expr: Expr,
+}
+
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
@@ -25,6 +28,7 @@ pub enum Expr {
     Number(f32),
     String(String),
 
+    Decl(Box<Declaration>),
     Block(Box<Block>),
     Call(Box<FnCall>),
 }
@@ -34,10 +38,7 @@ impl Display for Expr {
         match self {
             Expr::Number(num) => write!(f, "{}", num),
             Expr::String(st) => write!(f, "{}", st),
-            Expr::Call(c) => write!(f, "call:{}", &c.callee),
-            Expr::Identifier(id) => write!(f, "iden:{}", &id),
-            Expr::Block(_) => write!(f, "block"),
-            Expr::None => write!(f, "None"),
+            _ => write!(f, "{:?}", self),
         }
     }
 }
@@ -56,32 +57,20 @@ impl Expr {
             }
 
             Expr::Identifier(x) => {
-
                 if let Some(binding) = rt.get(x) {
-                    // gugugaga
                     binding.clone().eval(rt)
                 } else {
                     panic!("unbound identifier");
                 }
             }
 
+            Expr::Decl(what) => {
+                rt.set(what.name.to_owned(), what.expr.to_owned());
+                Expr::None
+            },
+
             Expr::Call(call) => {
                 match call.callee.as_str() {
-                    "global" => {
-                        if call.args.len() < 2 {
-                            panic!();
-                        }
-
-                        let name = match &call.args[0] {
-                            Expr::Identifier(s) => s.clone(),
-                            _ => panic!("can only bind to an identifier")
-                        };
-
-                        rt.set(name, call.args[1].clone());
-
-                        Expr::None
-                    },
-
                     "print" => {
                         for arg in &call.args {
                             println!("{}", arg.eval(rt))

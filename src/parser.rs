@@ -1,4 +1,4 @@
-use crate::{expr::{Block, Expr, FnCall}, tokens::Tokens};
+use crate::{expr::{Block, Declaration, Expr, FnCall}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -26,6 +26,26 @@ impl Parser {
             Err(())
         } else {
             Ok(())
+        }
+    }
+
+    fn parse_declaration(&mut self) -> Result<Expr, &'static str> {
+        self.next();
+
+        let name = match self.next() {
+            Some(Tokens::Identifier(id)) => id.to_owned(),
+            _ => return Err("expected identifier")
+        };
+
+        let expr = self.parse().unwrap();
+
+        match self.next() {
+            Some(Tokens::ParenClose) => Ok(Expr::Decl(
+                Box::new(
+                    Declaration{name, expr}
+                )
+            )),
+            _ => Err("expected closing paren")
         }
     }
 
@@ -90,6 +110,8 @@ impl Parser {
                 Ok(Expr::Number(*num)),
 
             Some(Tokens::Semicolon) => Ok(Expr::None),
+
+            Some(Tokens::Declare) => self.parse_declaration(),
 
             Some(Tokens::Identifier(what)) => {
                 let name = what.clone();
