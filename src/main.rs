@@ -19,6 +19,7 @@ fn main() {
         });
 
         main();
+        asn(x 11);
         print(main);
     }
     "#;

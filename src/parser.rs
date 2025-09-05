@@ -29,7 +29,7 @@ impl Parser {
         }
     }
 
-    fn parse_declaration(&mut self) -> Result<Expr, &'static str> {
+    fn parse_declaration(&mut self) -> Result<Box<Declaration>, &'static str> {
         self.next();
 
         let name = match self.next() {
@@ -40,11 +40,8 @@ impl Parser {
         let expr = self.parse().unwrap();
 
         match self.next() {
-            Some(Tokens::ParenClose) => Ok(Expr::Decl(
-                Box::new(
-                    Declaration{name, expr}
-                )
-            )),
+            Some(Tokens::ParenClose) =>
+                Ok(Box::new(Declaration{name, expr})),
             _ => Err("expected closing paren")
         }
     }
@@ -111,7 +108,11 @@ impl Parser {
 
             Some(Tokens::Semicolon) => Ok(Expr::None),
 
-            Some(Tokens::Declare) => self.parse_declaration(),
+            Some(Tokens::Declare) =>
+                Ok(Expr::Decl(self.parse_declaration().unwrap())),
+
+            Some(Tokens::Assign) =>
+                Ok(Expr::Assign(self.parse_declaration().unwrap())),
 
             Some(Tokens::Identifier(what)) => {
                 let name = what.clone();

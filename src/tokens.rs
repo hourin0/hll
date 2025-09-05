@@ -25,6 +25,7 @@ pub enum Tokens {
     StringLiteral(String),
 
     #[token("decl")] Declare,
+    #[token("asn")] Assign,
 
     #[token("{")] BlockOpen,
     #[token("}")] BlockClose,

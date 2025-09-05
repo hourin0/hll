@@ -29,6 +29,7 @@ pub enum Expr {
     String(String),
 
     Decl(Box<Declaration>),
+    Assign(Box<Declaration>),
     Block(Box<Block>),
     Call(Box<FnCall>),
 }
@@ -68,6 +69,15 @@ impl Expr {
                 rt.set(what.name.to_owned(), what.expr.to_owned());
                 Expr::None
             },
+
+            Expr::Assign(what) => {
+                if let Some(_) = rt.get(&what.name) {
+                    rt.set(what.name.to_owned(), what.expr.to_owned());
+                    Expr::None
+                } else {
+                    panic!("unbound identifier")
+                }
+            }
 
             Expr::Call(call) => {
                 match call.callee.as_str() {
