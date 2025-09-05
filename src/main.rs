@@ -19,16 +19,10 @@ fn main() {
         });
 
         main();
-        asn(x 0);
-        if(y print("hehe"));
-        if(
-            x
-            print("x yes")
-            {
-                print("x no");
-                if(y print("y yes") print("y no"));
-            }
-        );
+        loop(x {
+            print(x);
+            asn(x sub(x 1));
+        })
         print(main);
     }
     "#;

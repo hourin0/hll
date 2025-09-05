@@ -26,6 +26,12 @@ pub struct IfClause {
     pub otherwise: Option<Expr>,
 }
 
+#[derive(Debug, Clone)]
+pub struct Loop {
+    pub cond: Expr,
+    pub body: Expr,
+}
+
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
@@ -36,8 +42,10 @@ pub enum Expr {
     String(String),
 
     If(Box<IfClause>),
+    Loop(Box<Loop>),
     Decl(Box<Declaration>),
     Assign(Box<Declaration>),
+
     Block(Box<Block>),
     Call(Box<FnCall>),
 }
@@ -53,6 +61,16 @@ impl Display for Expr {
 }
 
 impl Expr {
+    fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
+        let res = match self.eval(rt) {
+            Expr::Number(n) => n>0.0,
+            Expr::Nil => false,
+            _ => panic!("cannot evaluate to true-false"),
+        };
+
+        res
+    }
+
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
         match self {
             Expr::Block(exprs) => {
@@ -73,12 +91,20 @@ impl Expr {
                 }
             }
 
+            Expr::Loop(l) => {
+                let mut should_stop = l.cond.eval_to_bool(rt);
+                let mut last = Expr::Nil;
+
+                while !should_stop {
+                    should_stop = l.cond.eval_to_bool(rt);
+                    last = l.body.eval(rt);
+                }
+
+                last
+            }
+
             Expr::If(clause) => {
-                let is_true = match clause.cond.eval(rt) {
-                    Expr::Number(n) => n>0.0,
-                    Expr::Nil => false,
-                    _ => panic!("cannot evaluate to true-false"),
-                };
+                let is_true = clause.cond.eval_to_bool(rt);
 
                 if is_true {
                     clause.if_true.eval(rt)

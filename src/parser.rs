@@ -1,4 +1,4 @@
-use crate::{expr::{Block, Declaration, Expr, FnCall, IfClause}, tokens::Tokens};
+use crate::{expr::{Block, Declaration, Expr, FnCall, IfClause, Loop}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -129,6 +129,27 @@ impl Parser {
             Some(Tokens::Semicolon) => Ok(Expr::Nil),
 
             Some(Tokens::If) => self.parse_if(),
+
+            Some(Tokens::Loop) => {
+                self.expect(&Tokens::ParenOpen).unwrap();
+                self.next();
+
+                let cond = self.parse()?;
+                let body = match self.peek() {
+                    Some(Tokens::ParenClose) => {
+                        return Err("BU")
+                    },
+
+                    _ => self.parse()?
+                };
+
+                self.next();
+
+                Ok(Expr::Loop(Box::new(Loop{
+                    cond,
+                    body
+                })))
+            },
 
             Some(Tokens::Declare) =>
                 Ok(Expr::Decl(self.parse_declaration().unwrap())),

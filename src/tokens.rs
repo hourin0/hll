@@ -25,6 +25,7 @@ pub enum Tokens {
     StringLiteral(String),
 
     #[token("if")] If,
+    #[token("loop")] Loop,
 
     #[token("decl")] Declare,
     #[token("asn")] Assign,
