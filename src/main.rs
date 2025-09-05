@@ -26,6 +26,22 @@ fn main() {
             );
             asn(x sub(x 1));
         })
+
+        print("fizzbuzz program");
+
+        decl(i 1);
+
+        loop(not(eq(i 16)) {
+            if(not(mod(i 15)) print("fizzbuzz")
+                if(not(mod(i 3)) print("fizz")
+                    if(not(mod(i 5)) print("buzz")
+                        print(i)
+                    )
+                )
+            );
+
+            asn(i add(i 1));
+        });
     }
     "#;
 
