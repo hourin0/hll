@@ -116,7 +116,7 @@ impl Parser {
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
             // Ignore comment (and macros, for now)
-            Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::None),
+            Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::Nil),
 
             Some(Tokens::StringLiteral(string)) =>
                 Ok(Expr::String(string.to_owned())),
@@ -126,7 +126,7 @@ impl Parser {
             Some(Tokens::Number(num)) =>
                 Ok(Expr::Number(*num)),
 
-            Some(Tokens::Semicolon) => Ok(Expr::None),
+            Some(Tokens::Semicolon) => Ok(Expr::Nil),
 
             Some(Tokens::If) => self.parse_if(),
 

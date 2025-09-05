@@ -29,7 +29,7 @@ pub struct IfClause {
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
-    None,
+    Nil,
 
     Identifier(String),
     Number(f32),
@@ -76,7 +76,7 @@ impl Expr {
             Expr::If(clause) => {
                 let is_true = match clause.cond.eval(rt) {
                     Expr::Number(n) => n>0.0,
-                    Expr::None => false,
+                    Expr::Nil => false,
                     _ => panic!("cannot evaluate to true-false"),
                 };
 
@@ -86,20 +86,20 @@ impl Expr {
                     if let Some(shit) = &clause.otherwise {
                         shit.eval(rt)
                     } else {
-                        Expr::None
+                        Expr::Nil
                     }
                 }
             }
 
             Expr::Decl(what) => {
                 rt.set(what.name.to_owned(), what.expr.to_owned());
-                Expr::None
+                Expr::Nil
             },
 
             Expr::Assign(what) => {
                 if let Some(_) = rt.get(&what.name) {
                     rt.set(what.name.to_owned(), what.expr.to_owned());
-                    Expr::None
+                    Expr::Nil
                 } else {
                     panic!("unbound identifier")
                 }
@@ -111,7 +111,7 @@ impl Expr {
                         for arg in &call.args {
                             println!("{}", arg.eval(rt))
                         }
-                        Expr::None
+                        Expr::Nil
                     },
 
                     "add" => {
