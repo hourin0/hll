@@ -51,6 +51,28 @@ pub enum Expr {
     Call(Box<FnCall>),
 }
 
+impl PartialEq for Expr {
+    fn eq(&self, other: &Self) -> bool {
+        match self {
+            Self::Number(n) => {
+                match other {
+                    Self::Number(m) => n == m,
+                    _ => panic!("cannot compare with different expr type")
+                }
+            }
+
+            Self::Boolean(n) => {
+                match other {
+                    Self::Boolean(m) => n == m,
+                    _ => panic!("cannot compare with different expr type")
+                }
+            }
+
+            _ => panic!("can only compare num and bool")
+        }
+    }
+}
+
 impl Display for Expr {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -151,7 +173,18 @@ impl Expr {
                         }
                         println!();
                         Expr::Nil
-                    },
+                    }
+
+                    "eq" => {
+                        let lhs = call.args[0].eval(rt);
+                        let rhs = call.args[1].eval(rt);
+                        Expr::Boolean(lhs == rhs)
+                    }
+
+                    "not" => {
+                        let b = call.args[0].eval_to_bool(rt);
+                        Expr::Boolean(!b)
+                    }
 
                     "mod" => {
                         let mut first = true;
