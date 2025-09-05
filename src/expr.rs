@@ -19,6 +19,13 @@ pub struct Declaration {
     pub expr: Expr,
 }
 
+#[derive(Debug, Clone)]
+pub struct IfClause {
+    pub cond: Expr,
+    pub if_true: Expr,
+    pub otherwise: Expr,
+}
+
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
@@ -28,6 +35,7 @@ pub enum Expr {
     Number(f32),
     String(String),
 
+    If(Box<IfClause>),
     Decl(Box<Declaration>),
     Assign(Box<Declaration>),
     Block(Box<Block>),
@@ -62,6 +70,20 @@ impl Expr {
                     binding.clone().eval(rt)
                 } else {
                     panic!("unbound identifier");
+                }
+            }
+
+            Expr::If(clause) => {
+                let is_true = match clause.cond.eval(rt) {
+                    Expr::Number(n) => n>0.0,
+                    Expr::None => false,
+                    _ => panic!("cannot evaluate to true-false"),
+                };
+
+                if is_true {
+                    clause.if_true.eval(rt)
+                } else {
+                    clause.otherwise.eval(rt)
                 }
             }
 

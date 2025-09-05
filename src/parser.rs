@@ -1,4 +1,4 @@
-use crate::{expr::{Block, Declaration, Expr, FnCall}, tokens::Tokens};
+use crate::{expr::{Block, Declaration, Expr, FnCall, IfClause}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -44,6 +44,22 @@ impl Parser {
                 Ok(Box::new(Declaration{name, expr})),
             _ => Err("expected closing paren")
         }
+    }
+
+    fn parse_if(&mut self) -> Result<Expr, &'static str> {
+        // Eats the opening paren
+        self.next();
+
+        let cond = self.parse().unwrap();
+        let if_true = self.parse().unwrap();
+        let otherwise = self.parse().unwrap();
+
+        // Eats the closing paren
+        self.next();
+
+        return Ok(Expr::If(Box::new(
+            IfClause{cond, if_true, otherwise}
+        )));
     }
 
     fn parse_call(&mut self, name: &str) -> Result<Expr, &'static str> {
@@ -107,6 +123,8 @@ impl Parser {
                 Ok(Expr::Number(*num)),
 
             Some(Tokens::Semicolon) => Ok(Expr::None),
+
+            Some(Tokens::If) => self.parse_if(),
 
             Some(Tokens::Declare) =>
                 Ok(Expr::Decl(self.parse_declaration().unwrap())),

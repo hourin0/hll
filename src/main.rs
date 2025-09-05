@@ -19,7 +19,15 @@ fn main() {
         });
 
         main();
-        asn(x 11);
+        asn(x 0);
+        if(
+            x
+            print("x yes")
+            {
+                print("x no");
+                if(y print("y yes") print("y no"));
+            }
+        );
         print(main);
     }
     "#;
