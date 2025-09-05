@@ -26,6 +26,8 @@ fn main() {
             );
             asn(x sub(x 1));
         })
+
+        loop(true print("test"));
     }
     "#;
 

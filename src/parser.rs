@@ -118,15 +118,17 @@ impl Parser {
             // Ignore comment (and macros, for now)
             Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::Nil),
 
+            Some(Tokens::Bool(b)) => Ok(Expr::Boolean(*b)),
+
             Some(Tokens::StringLiteral(string)) =>
                 Ok(Expr::String(string.to_owned())),
-
-            Some(Tokens::BlockOpen) => self.parse_block(),
 
             Some(Tokens::Number(num)) =>
                 Ok(Expr::Number(*num)),
 
             Some(Tokens::Semicolon) => Ok(Expr::Nil),
+
+            Some(Tokens::BlockOpen) => self.parse_block(),
 
             Some(Tokens::If) => self.parse_if(),
 

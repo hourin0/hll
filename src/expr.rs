@@ -38,6 +38,7 @@ pub enum Expr {
     Nil,
 
     Identifier(String),
+    Boolean(bool),
     Number(f32),
     String(String),
 
@@ -55,6 +56,7 @@ impl Display for Expr {
         match self {
             Expr::Number(num) => write!(f, "{}", num),
             Expr::String(st) => write!(f, "{}", st),
+            Expr::Boolean(b) => write!(f, "{}", b),
             _ => write!(f, "{:?}", self),
         }
     }
@@ -65,6 +67,7 @@ impl Expr {
         let g = self.eval(rt);
         let res = match g {
             Expr::Number(n) => n>0.0,
+            Expr::Boolean(b) => b,
             Expr::Nil => false,
             _ => panic!("cannot evaluate to true-false"),
         };
