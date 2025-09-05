@@ -19,10 +19,9 @@ fn main() {
         });
 
         main();
-        loop(x {
-            print(x);
-            asn(x sub(x 1));
-        })
+        asn(x add(y 1));
+        print(x);
+        print("----");
         print(main);
     }
     "#;

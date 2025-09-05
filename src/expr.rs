@@ -62,13 +62,23 @@ impl Display for Expr {
 
 impl Expr {
     fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
-        let res = match self.eval(rt) {
+        let g = self.eval(rt);
+        println!("{:?}", g);
+        let res = match g {
             Expr::Number(n) => n>0.0,
             Expr::Nil => false,
             _ => panic!("cannot evaluate to true-false"),
         };
 
         res
+    }
+
+    fn eval_declaration_rhs(&self, rt: &mut RuntimeDict)
+        -> Expr {
+        match self {
+            Expr::Block(_) => self.clone(),
+            _ => self.eval(rt)
+        }
     }
 
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
@@ -92,12 +102,12 @@ impl Expr {
             }
 
             Expr::Loop(l) => {
-                let mut should_stop = l.cond.eval_to_bool(rt);
+                let mut yes = l.cond.eval_to_bool(rt);
                 let mut last = Expr::Nil;
 
-                while !should_stop {
-                    should_stop = l.cond.eval_to_bool(rt);
+                while yes {
                     last = l.body.eval(rt);
+                    yes = l.cond.eval_to_bool(rt);
                 }
 
                 last
@@ -118,13 +128,15 @@ impl Expr {
             }
 
             Expr::Decl(what) => {
-                rt.set(what.name.to_owned(), what.expr.to_owned());
+                let val = what.expr.eval_declaration_rhs(rt);
+                rt.set(what.name.to_owned(), val);
                 Expr::Nil
             },
 
             Expr::Assign(what) => {
                 if let Some(_) = rt.get(&what.name) {
-                    rt.set(what.name.to_owned(), what.expr.to_owned());
+                    let value = what.expr.eval_declaration_rhs(rt);
+                    rt.set(what.name.to_owned(), value);
                     Expr::Nil
                 } else {
                     panic!("unbound identifier")
