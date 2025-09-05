@@ -20,7 +20,10 @@ fn main() {
 
         main();
         loop(x {
-            print("Hello World" x);
+            if(mod(x 2)
+                print(x " is odd")
+                print(x " is even")
+            );
             asn(x sub(x 1));
         })
     }

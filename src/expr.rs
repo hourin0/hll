@@ -101,12 +101,10 @@ impl Expr {
             }
 
             Expr::Loop(l) => {
-                let mut yes = l.cond.eval_to_bool(rt);
                 let mut last = Expr::Nil;
 
-                while yes {
+                while l.cond.eval_to_bool(rt) {
                     last = l.body.eval(rt);
-                    yes = l.cond.eval_to_bool(rt);
                 }
 
                 last
@@ -151,6 +149,24 @@ impl Expr {
                         println!();
                         Expr::Nil
                     },
+
+                    "mod" => {
+                        let mut first = true;
+                        let mut total = 0.0;
+                        for arg in &call.args {
+                            if let Expr::Number(n) = arg.eval(rt) {
+                                if first {
+                                    total = n;
+                                    first = false;
+                                } else {
+                                    total %= n;
+                                }
+                            } else {
+                                panic!("expected number");
+                            }
+                        }
+                        Expr::Number(total)
+                    }
 
                     "add" => {
                         let mut total = 0.0;
