@@ -19,10 +19,10 @@ fn main() {
         });
 
         main();
-        asn(x add(y 1));
-        print(x);
-        print("----");
-        print(main);
+        loop(x {
+            print("Hello World" x);
+            asn(x sub(x 1));
+        })
     }
     "#;
 
