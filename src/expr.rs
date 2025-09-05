@@ -23,7 +23,7 @@ pub struct Declaration {
 pub struct IfClause {
     pub cond: Expr,
     pub if_true: Expr,
-    pub otherwise: Expr,
+    pub otherwise: Option<Expr>,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -83,7 +83,11 @@ impl Expr {
                 if is_true {
                     clause.if_true.eval(rt)
                 } else {
-                    clause.otherwise.eval(rt)
+                    if let Some(shit) = &clause.otherwise {
+                        shit.eval(rt)
+                    } else {
+                        Expr::None
+                    }
                 }
             }
 

@@ -20,6 +20,7 @@ fn main() {
 
         main();
         asn(x 0);
+        if(y print("hehe"));
         if(
             x
             print("x yes")

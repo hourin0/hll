@@ -52,7 +52,11 @@ impl Parser {
 
         let cond = self.parse().unwrap();
         let if_true = self.parse().unwrap();
-        let otherwise = self.parse().unwrap();
+
+        let otherwise: Option<Expr> = match self.peek() {
+            Some(Tokens::ParenClose) => None,
+            _ => Some(self.parse().unwrap())
+        };
 
         // Eats the closing paren
         self.next();
