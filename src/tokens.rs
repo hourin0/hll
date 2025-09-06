@@ -29,6 +29,7 @@ pub enum Tokens {
 
     #[token("decl")] Declare,
     #[token("asn")] Assign,
+    #[token("drop")] Drop,
 
     #[token("{")] BlockOpen,
     #[token("}")] BlockClose,

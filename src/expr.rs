@@ -9,6 +9,11 @@ pub struct FnCall {
 }
 
 #[derive(Debug, Clone)]
+pub struct IdentifierList {
+    pub ids: Vec<Expr>
+}
+
+#[derive(Debug, Clone)]
 pub struct Block {
     pub exprs: Vec<Expr>
 }
@@ -46,6 +51,7 @@ pub enum Expr {
     Loop(Box<Loop>),
     Decl(Box<Declaration>),
     Assign(Box<Declaration>),
+    Drop(Box<IdentifierList>),
 
     Block(Box<Block>),
     Call(Box<FnCall>),
@@ -115,6 +121,17 @@ impl Expr {
                 }
 
                 final_result
+            }
+
+            Expr::Drop(what) => {
+                for e in &what.ids {
+                    match e {
+                        Expr::Identifier(id) => rt.drop(id),
+                        _ => panic!("can only drop() identifiers"),
+                    }
+                }
+
+                Expr::Nil
             }
 
             Expr::Identifier(x) => {

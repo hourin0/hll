@@ -1,4 +1,6 @@
-use crate::{expr::{Block, Declaration, Expr, FnCall, IfClause, Loop}, tokens::Tokens};
+use std::vec;
+
+use crate::{expr::{Block, Declaration, Expr, FnCall, IdentifierList, IfClause, Loop}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -152,6 +154,30 @@ impl Parser {
                     body
                 })))
             },
+
+            Some(Tokens::Drop) => {
+                self.expect(&Tokens::ParenOpen).unwrap();
+                self.next();
+                let mut args: Vec<Expr> = vec![];
+
+                while let Some(token) = self.peek() {
+                    match token {
+                        Tokens::ParenClose => {
+                            self.next();
+                            break;
+                        }
+
+                        _ => {
+                            let arg = self.parse().unwrap();
+                            args.push(arg);
+                        }
+                    }
+                }
+
+                Ok(Expr::Drop(Box::new(IdentifierList{
+                    ids: args,
+                })))
+            }
 
             Some(Tokens::Declare) =>
                 Ok(Expr::Decl(self.parse_declaration().unwrap())),

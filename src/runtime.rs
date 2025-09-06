@@ -15,5 +15,9 @@ impl RuntimeDict {
     pub fn set(&mut self, name: String, e: Expr) {
         self.entries.insert(name, e);
     }
+
+    pub fn drop(&mut self, name: &str) {
+        self.entries.remove(name);
+    }
 }
 
