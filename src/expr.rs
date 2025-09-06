@@ -91,6 +91,15 @@ impl Display for Expr {
 }
 
 impl Expr {
+    fn eval_to_int(&self, rt: &mut RuntimeDict) -> f32 {
+        match self.eval(rt) {
+            Expr::Number(num) => num,
+            Expr::Boolean(b) => if b { 1.0 } else { 0.0 },
+            Expr::Nil => 0.0,
+            _ => panic!("cannot convert to number")
+        }
+    }
+
     fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
         let g = self.eval(rt);
         let res = match g {
@@ -224,11 +233,7 @@ impl Expr {
                     "add" => {
                         let mut total = 0.0;
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval(rt) {
-                                total += n;
-                            } else {
-                                panic!("expected number");
-                            }
+                            total += arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
                     }
