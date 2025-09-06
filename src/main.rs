@@ -5,6 +5,8 @@ mod parser;
 mod runtime;
 mod tokens;
 
+mod dc_elim;
+
 fn main() {
     let src = r#"
     {
