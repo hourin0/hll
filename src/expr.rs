@@ -213,19 +213,9 @@ impl Expr {
                     }
 
                     "mod" => {
-                        let mut first = true;
-                        let mut total = 0.0;
-                        for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval(rt) {
-                                if first {
-                                    total = n;
-                                    first = false;
-                                } else {
-                                    total %= n;
-                                }
-                            } else {
-                                panic!("expected number");
-                            }
+                        let mut total = call.args[0].eval_to_int(rt);
+                        for arg in call.args.iter().skip(1) {
+                            total %= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
                     }
@@ -239,55 +229,25 @@ impl Expr {
                     }
 
                     "sub" => {
-                        let mut first = true;
-                        let mut total = 0.0;
-                        for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval(rt) {
-                                if first {
-                                    total = n;
-                                    first = false;
-                                } else {
-                                    total -= n;
-                                }
-                            } else {
-                                panic!("expected number");
-                            }
+                        let mut total = call.args[0].eval_to_int(rt);
+                        for arg in call.args.iter().skip(1) {
+                            total -= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
                     }
 
                     "mul" => {
-                        let mut first = true;
-                        let mut total = 0.0;
+                        let mut total = call.args[0].eval_to_int(rt);
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval(rt) {
-                                if first {
-                                    total = n;
-                                    first = false;
-                                } else {
-                                    total *= n;
-                                }
-                            } else {
-                                panic!("expected number");
-                            }
+                            total *= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
                     }
 
                     "div" => {
-                        let mut first = true;
-                        let mut total = 0.0;
+                        let mut total = call.args[0].eval_to_int(rt);
                         for arg in &call.args {
-                            if let Expr::Number(n) = arg.eval(rt) {
-                                if first {
-                                    total = n;
-                                    first = false;
-                                } else {
-                                    total /= n;
-                                }
-                            } else {
-                                panic!("expected number");
-                            }
+                            total /= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
                     }
