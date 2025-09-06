@@ -238,7 +238,7 @@ impl Expr {
 
                     "mul" => {
                         let mut total = call.args[0].eval_to_int(rt);
-                        for arg in &call.args {
+                        for arg in call.args.iter().skip(1) {
                             total *= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
@@ -246,7 +246,7 @@ impl Expr {
 
                     "div" => {
                         let mut total = call.args[0].eval_to_int(rt);
-                        for arg in &call.args {
+                        for arg in call.args.iter().skip(1) {
                             total /= arg.eval_to_int(rt)
                         }
                         Expr::Number(total)
