@@ -8,6 +8,13 @@ pub fn run_builtin_functions(
             for arg in &call.args {
                 print!("{}", arg.eval(rt))
             }
+            Some(Expr::Nil)
+        }
+
+        "println" => {
+            for arg in &call.args {
+                print!("{}", arg.eval(rt))
+            }
             println!();
             Some(Expr::Nil)
         }

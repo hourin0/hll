@@ -149,7 +149,7 @@ impl Expr {
                 if let Some(binding) = rt.get(x) {
                     binding.clone().eval(rt)
                 } else {
-                    panic!("unbound identifier");
+                    panic!("unbound identifier {}", x);
                 }
             }
 
@@ -187,7 +187,7 @@ impl Expr {
                 let value = what.expr.eval_declaration_rhs(rt);
                 match rt.assign(what.name.to_owned(), value) {
                     Ok(_) => Expr::Nil,
-                    Err(_) => panic!("unbound identifier")
+                    Err(_) => panic!("unbound identifier {}", what.name)
                 }
             }
 
