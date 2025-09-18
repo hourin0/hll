@@ -21,6 +21,9 @@ fn main() {
             print(message);
         });
 
+        decl(test {print(r0)});
+        test(1);
+
         main();
         loop(x {
             if(mod(x 2)

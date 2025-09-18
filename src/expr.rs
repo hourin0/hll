@@ -196,9 +196,18 @@ impl Expr {
                     return res;
                 }
 
-                match rt.get(&call.callee) {
-                    Some(binding) => binding.clone().eval(rt),
-                    None => panic!("unknown call {}", call.callee)
+                rt.push_scope();
+                for counter in 0..call.args.len() {
+                    let res = call.args[counter].eval(rt);
+                    rt.set(format!("r{counter}"), res);
+                }
+
+                if let Some(binding) = rt.get(&call.callee) {
+                    let res = binding.clone().eval(rt);
+                    rt.pop_scope();
+                    res
+                } else {
+                    panic!("unknown call {}", call.callee)
                 }
             }
 
