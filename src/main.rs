@@ -1,3 +1,5 @@
+use std::io::{self, Read};
+
 use logos::Logos;
 
 mod builtin;
@@ -9,49 +11,16 @@ mod tokens;
 mod dc_elim;
 
 fn main() {
-    let src = r#"
-    {
-        // Note: semicolons aren't necessary.
-        decl(message "i love metal gear solid");
-        decl(x 5);
-        decl(y 6);
-        decl(main {
-            print(add(x y));
-            print("gugugaga");
-            print(message);
-        });
+    let mut src = Vec::new();
+    let stdin = io::stdin();
+    let mut handle = stdin.lock();
+    handle.read_to_end(&mut src)
+        .expect("Failed to read from STDIN");
 
-        decl(test {print(r0)});
-        test(1);
+    let src = String::from_utf8(src)
+        .expect("Failed to convert STDIN to valid UTF8");
 
-        main();
-        loop(x {
-            if(mod(x 2)
-                print(x " is odd")
-                print(x " is even")
-            );
-            asn(x sub(x 1));
-        })
-
-        print("fizzbuzz program");
-
-        decl(i 1);
-
-        loop(not(eq(i 16)) {
-            if(not(mod(i 15)) print("fizzbuzz")
-                if(not(mod(i 3)) print("fizz")
-                    if(not(mod(i 5)) print("buzz")
-                        print(i)
-                    )
-                )
-            );
-
-            asn(i add(i 1));
-        });
-    }
-    "#;
-
-    let ops: Vec<_> = tokens::Tokens::lexer(src)
+    let ops: Vec<_> = tokens::Tokens::lexer(&src)
         .collect::<Result<_, _>>()
         .unwrap();
 
