@@ -18,6 +18,22 @@ pub fn run_builtin_functions(
             Some(Expr::Boolean(lhs == rhs))
         }
 
+        "and" => {
+            let mut res = call.args[0].eval_to_bool(rt);
+            for arg in call.args.iter().skip(1) {
+                res &= arg.eval_to_bool(rt);
+            }
+            Some(Expr::Boolean(res))
+        }
+
+        "or" => {
+            let mut res = false;
+            for arg in &call.args {
+                res |= arg.eval_to_bool(rt);
+            }
+            Some(Expr::Boolean(res))
+        }
+
         "not" => {
             let b = call.args[0].eval_to_bool(rt);
             Some(Expr::Boolean(!b))
