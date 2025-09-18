@@ -1,5 +1,6 @@
 use logos::Logos;
 
+mod builtin;
 mod expr;
 mod parser;
 mod runtime;

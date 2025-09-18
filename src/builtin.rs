@@ -1,0 +1,69 @@
+use crate::{expr::{Expr, FnCall}, runtime::RuntimeDict};
+
+pub fn run_builtin_functions(
+    call: &Box<FnCall>,
+    rt: &mut RuntimeDict) -> Option<Expr> {
+    match call.callee.as_str() {
+        "print" => {
+            for arg in &call.args {
+                print!("{}", arg.eval(rt))
+            }
+            println!();
+            Some(Expr::Nil)
+        }
+
+        "eq" => {
+            let lhs = call.args[0].eval(rt);
+            let rhs = call.args[1].eval(rt);
+            Some(Expr::Boolean(lhs == rhs))
+        }
+
+        "not" => {
+            let b = call.args[0].eval_to_bool(rt);
+            Some(Expr::Boolean(!b))
+        }
+
+        "mod" => {
+            let mut res = call.args[0].eval_to_int(rt);
+            for arg in call.args.iter().skip(1) {
+                res %= arg.eval_to_int(rt)
+            }
+            Some(Expr::Number(res))
+        }
+
+        "add" => {
+            let mut res = 0.0;
+            for arg in &call.args {
+                res += arg.eval_to_int(rt)
+            }
+            Some(Expr::Number(res))
+        }
+
+        "sub" => {
+            let mut res = call.args[0].eval_to_int(rt);
+            for arg in call.args.iter().skip(1) {
+                res -= arg.eval_to_int(rt)
+            }
+            Some(Expr::Number(res))
+        }
+
+        "mul" => {
+            let mut res = call.args[0].eval_to_int(rt);
+            for arg in call.args.iter().skip(1) {
+                res *= arg.eval_to_int(rt)
+            }
+            Some(Expr::Number(res))
+        }
+
+        "div" => {
+            let mut res = call.args[0].eval_to_int(rt);
+            for arg in call.args.iter().skip(1) {
+                res /= arg.eval_to_int(rt)
+            }
+            Some(Expr::Number(res))
+        }
+
+        _ => None
+    }
+}
+

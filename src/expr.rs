@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use crate::runtime::RuntimeDict;
+use crate::{builtin::run_builtin_functions, runtime::RuntimeDict};
 
 #[derive(Debug, Clone)]
 pub struct FnCall {
@@ -91,7 +91,7 @@ impl Display for Expr {
 }
 
 impl Expr {
-    fn eval_to_int(&self, rt: &mut RuntimeDict) -> f32 {
+    pub fn eval_to_int(&self, rt: &mut RuntimeDict) -> f32 {
         match self.eval(rt) {
             Expr::Number(num) => num,
             Expr::Boolean(b) => if b { 1.0 } else { 0.0 },
@@ -100,7 +100,7 @@ impl Expr {
         }
     }
 
-    fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
+    pub fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
         let g = self.eval(rt);
         let res = match g {
             Expr::Number(n) => n>0.0,
@@ -192,72 +192,13 @@ impl Expr {
             }
 
             Expr::Call(call) => {
-                match call.callee.as_str() {
-                    "print" => {
-                        for arg in &call.args {
-                            print!("{}", arg.eval(rt))
-                        }
-                        println!();
-                        Expr::Nil
-                    }
+                if let Some(res) = run_builtin_functions(call, rt) {
+                    return res;
+                }
 
-                    "eq" => {
-                        let lhs = call.args[0].eval(rt);
-                        let rhs = call.args[1].eval(rt);
-                        Expr::Boolean(lhs == rhs)
-                    }
-
-                    "not" => {
-                        let b = call.args[0].eval_to_bool(rt);
-                        Expr::Boolean(!b)
-                    }
-
-                    "mod" => {
-                        let mut total = call.args[0].eval_to_int(rt);
-                        for arg in call.args.iter().skip(1) {
-                            total %= arg.eval_to_int(rt)
-                        }
-                        Expr::Number(total)
-                    }
-
-                    "add" => {
-                        let mut total = 0.0;
-                        for arg in &call.args {
-                            total += arg.eval_to_int(rt)
-                        }
-                        Expr::Number(total)
-                    }
-
-                    "sub" => {
-                        let mut total = call.args[0].eval_to_int(rt);
-                        for arg in call.args.iter().skip(1) {
-                            total -= arg.eval_to_int(rt)
-                        }
-                        Expr::Number(total)
-                    }
-
-                    "mul" => {
-                        let mut total = call.args[0].eval_to_int(rt);
-                        for arg in call.args.iter().skip(1) {
-                            total *= arg.eval_to_int(rt)
-                        }
-                        Expr::Number(total)
-                    }
-
-                    "div" => {
-                        let mut total = call.args[0].eval_to_int(rt);
-                        for arg in call.args.iter().skip(1) {
-                            total /= arg.eval_to_int(rt)
-                        }
-                        Expr::Number(total)
-                    }
-
-                    s if rt.get(s).is_some() => {
-                        // gugugaga
-                        rt.get(s).unwrap().clone().eval(rt)
-                    }
-
-                    _ => panic!("unknown call {}", call.callee),
+                match rt.get(&call.callee) {
+                    Some(binding) => binding.clone().eval(rt),
+                    None => panic!("unknown call {}", call.callee)
                 }
             }
 
