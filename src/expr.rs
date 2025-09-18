@@ -124,11 +124,13 @@ impl Expr {
         match self {
             Expr::Block(exprs) => {
                 let mut final_result = Expr::default();
+                rt.push_scope();
 
                 for e in &exprs.exprs {
                     final_result = e.eval(rt)
                 }
 
+                rt.pop_scope();
                 final_result
             }
 
@@ -182,12 +184,10 @@ impl Expr {
             },
 
             Expr::Assign(what) => {
-                if let Some(_) = rt.get(&what.name) {
-                    let value = what.expr.eval_declaration_rhs(rt);
-                    rt.set(what.name.to_owned(), value);
-                    Expr::Nil
-                } else {
-                    panic!("unbound identifier")
+                let value = what.expr.eval_declaration_rhs(rt);
+                match rt.assign(what.name.to_owned(), value) {
+                    Ok(_) => Expr::Nil,
+                    Err(_) => panic!("unbound identifier")
                 }
             }
 

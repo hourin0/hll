@@ -16,7 +16,24 @@ impl RuntimeDict {
     }
 
     pub fn get(&self, name: &str) -> Option<&Expr> {
-        self.entries[self.level].get(name)
+        for level in (0..=self.level).rev() {
+            if let Some(expr) = self.entries[level].get(name) {
+                return Some(expr);
+            }
+        }
+
+        None
+    }
+
+    pub fn assign(&mut self, name: String, e: Expr) -> Result<(), ()> {
+        for level in (0..=self.level).rev() {
+            if self.entries[level].get(&name) != None {
+                self.entries[level].insert(name, e);
+                return Ok(());
+            }
+        }
+
+        Err(())
     }
 
     pub fn set(&mut self, name: String, e: Expr) {
