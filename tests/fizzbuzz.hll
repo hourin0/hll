@@ -1,0 +1,20 @@
+{
+    decl(fizzbuzz {
+        decl(max r0);
+        decl(i 1);
+        loop(not(eq(i max)) {
+            if(not(mod(i 15)) println("fizzbuzz")
+                if(not(mod(i 3)) println("fizz")
+                    if(not(mod(i 5)) println("buzz")
+                        println(i)
+                    )
+                )
+            );
+
+            asn(i add(i 1));
+        })
+    });
+
+    println("fizzbuzz to 15");
+    fizzbuzz(15);
+}
