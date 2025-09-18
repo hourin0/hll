@@ -71,7 +71,7 @@ fn main() {
     println!("{:?}", expr);
     */
 
-    let mut rt = runtime::RuntimeDict::default();
+    let mut rt = runtime::RuntimeDict::new();
     expr.eval(&mut rt);
 }
 
