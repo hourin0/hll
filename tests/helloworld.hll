@@ -1,9 +1,17 @@
 {
     decl(test {
-        print("Hello World");
+        println("Hello World");
     });
 
-    print("Hello World");
+    decl(test+ {
+        decl(i 0);
+        loop(not(eq(i r0)) {
+            println("Hello World " i);
+            asn(i add(i 1));
+        });
+    });
+
+    println("Hello World");
     test();
-    test;
+    test+(10);
 }

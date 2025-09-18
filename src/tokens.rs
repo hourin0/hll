@@ -39,7 +39,7 @@ pub enum Tokens {
     #[token("(")] ParenOpen,
     #[token(")")] ParenClose,
 
-    #[regex("[a-zA-Z_][0-9a-zA-Z_]*", |x| x.slice().to_owned())]
+    #[regex(r"[a-zA-Z_][0-9a-zA-Z_:\-\+]*", |x| x.slice().to_owned())]
     Identifier(String),
 }
 
