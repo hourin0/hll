@@ -143,6 +143,17 @@ impl Expr {
                 final_result
             }
 
+            Expr::ListGet(lst) => {
+                let list = rt.get(&lst.list).unwrap();
+                if let Expr::Block(list) = list {
+                    list.exprs.get(lst.index).cloned()
+                        .ok_or("out of bound")
+                        .unwrap()
+                } else {
+                    panic!("{} not a list", lst.list)
+                }
+            }
+
             Expr::Drop(what) => {
                 for e in &what.ids {
                     match e {
