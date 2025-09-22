@@ -168,7 +168,7 @@ impl Expr {
 
             Expr::Identifier(x) => {
                 if let Some(binding) = rt.get(x) {
-                    binding.clone().eval(rt)
+                    binding.clone()
                 } else {
                     panic!("unbound identifier {}", x);
                 }
