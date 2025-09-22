@@ -39,8 +39,7 @@ can overwrite it with another expression of any type.
 Because code blocks are also treated as an expression, you can also declare
 functions this way. And you can also pass functions this way too.
 
-**NOTE:** passing functions around hasn't been thoroughly tested yet, and might
-not work properly.
+Check `test/fp.hll` for example of passing a function as parameter.
 
 ```
 {
