@@ -14,6 +14,11 @@ For reading a source code file:
 cat source.hll | hll
 ```
 
+In case you haven't installed hll yet:
+```
+cat source.hll | cargo run
+```
+
 ## Features
 ### Minimal syntax
 hll code contains expressions and blocks. Everything are treated as function
