@@ -40,7 +40,7 @@ pub struct Loop {
 #[derive(Debug, Clone)]
 pub struct ListOp {
     pub list: String,
-    pub index: usize,
+    pub index: Expr,
     pub new_value: Option<Expr>,
 }
 
@@ -144,9 +144,10 @@ impl Expr {
             }
 
             Expr::ListGet(lst) => {
+                let index = lst.index.eval_to_int(rt) as usize;
                 let list = rt.get(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
-                    list.exprs.get(lst.index).cloned()
+                    list.exprs.get(index).cloned()
                         .ok_or("out of bound")
                         .unwrap()
                 } else {

@@ -40,10 +40,9 @@ impl Parser {
             _ => return Err("expected identifier")
         };
 
-        let index = match self.next() {
-            Some(Tokens::Number(n)) => *n,
-            // TODO: handle identifiers
-            _ => return Err("index must be number literal")
+        let index = match self.peek() {
+            Some(Tokens::ParenClose) => return Err("index is required"),
+            _ => self.parse().unwrap()
         };
 
         let new_value: Option<Expr> = match self.peek() {
@@ -56,7 +55,7 @@ impl Parser {
 
         Ok(Box::new(ListOp {
             list: name,
-            index: index as usize,
+            index,
             new_value
         }))
     }
