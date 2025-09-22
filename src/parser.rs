@@ -126,10 +126,16 @@ impl Parser {
 
         while let Some(token) = self.peek() {
             match token {
+                Tokens::Semicolon => {
+                    self.next();
+                    continue;
+                }
+
                 Tokens::BlockClose => {
                     self.next();
                     break;
                 },
+
                 _ => {
                     let expr = self.parse().unwrap();
                     exprs.push(expr);
@@ -157,7 +163,7 @@ impl Parser {
             Some(Tokens::Number(num)) =>
                 Ok(Expr::Number(*num)),
 
-            Some(Tokens::Semicolon) => Ok(Expr::Nil),
+            Some(Tokens::Semicolon) => Err("unexpected semicolon"),
 
             Some(Tokens::BlockOpen) => self.parse_block(),
 
