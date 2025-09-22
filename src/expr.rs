@@ -37,6 +37,13 @@ pub struct Loop {
     pub body: Expr,
 }
 
+#[derive(Debug, Clone)]
+pub struct ListOp {
+    pub list: String,
+    pub index: usize,
+    pub new_value: Option<Expr>,
+}
+
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
@@ -52,6 +59,8 @@ pub enum Expr {
     Decl(Box<Declaration>),
     Assign(Box<Declaration>),
     Drop(Box<IdentifierList>),
+    ListGet(Box<ListOp>),
+    ListAsn(Box<ListOp>),
 
     Block(Box<Block>),
     Call(Box<FnCall>),

@@ -24,6 +24,9 @@ pub enum Tokens {
     })]
     StringLiteral(String),
 
+    #[token("lst::get")] ListGet,
+    #[token("lst::asn")] ListAsn,
+
     #[token("if")] If,
     #[token("loop")] Loop,
 

@@ -1,6 +1,6 @@
 use std::vec;
 
-use crate::{expr::{Block, Declaration, Expr, FnCall, IdentifierList, IfClause, Loop}, tokens::Tokens};
+use crate::{expr::{Block, Declaration, Expr, FnCall, IdentifierList, IfClause, ListOp, Loop}, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -29,6 +29,36 @@ impl Parser {
         } else {
             Ok(())
         }
+    }
+
+    fn parse_listop(&mut self) -> Result<Box<ListOp>, &'static str> {
+        self.expect(&Tokens::ParenOpen).unwrap();
+        self.next();
+
+        let name = match self.next() {
+            Some(Tokens::Identifier(id)) => id.to_owned(),
+            _ => return Err("expected identifier")
+        };
+
+        let index = match self.next() {
+            Some(Tokens::Number(n)) => *n,
+            // TODO: handle identifiers
+            _ => return Err("index must be number literal")
+        };
+
+        let new_value: Option<Expr> = match self.peek() {
+            Some(Tokens::ParenClose) => None,
+            _ => Some(self.parse().unwrap())
+        };
+
+        self.expect(&Tokens::ParenClose).unwrap();
+        self.next();
+
+        Ok(Box::new(ListOp {
+            list: name,
+            index: index as usize,
+            new_value
+        }))
     }
 
     fn parse_declaration(&mut self) -> Result<Box<Declaration>, &'static str> {
@@ -133,6 +163,12 @@ impl Parser {
             Some(Tokens::BlockOpen) => self.parse_block(),
 
             Some(Tokens::If) => self.parse_if(),
+
+            Some(Tokens::ListGet) =>
+                Ok(Expr::ListGet(self.parse_listop().unwrap())),
+
+            Some(Tokens::ListAsn) =>
+                Ok(Expr::ListAsn(self.parse_listop().unwrap())),
 
             Some(Tokens::Loop) => {
                 self.expect(&Tokens::ParenOpen).unwrap();
