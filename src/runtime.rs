@@ -16,8 +16,26 @@ impl RuntimeDict {
     }
 
     pub fn get(&self, name: &str) -> Option<&Expr> {
-        for level in (0..=self.level).rev() {
-            if let Some(expr) = self.entries[level].get(name) {
+        let iter = self.entries
+            .iter()
+            .rev()
+            .take(self.level+1);
+        for level in iter {
+            if let Some(expr) = level.get(name) {
+                return Some(expr);
+            }
+        }
+
+        None
+    }
+
+    pub fn get_mut(&mut self, name: &str) -> Option<&mut Expr> {
+        let iter = self.entries
+            .iter_mut()
+            .rev()
+            .take(self.level+1);
+        for level in iter {
+            if let Some(expr) = level.get_mut(name) {
                 return Some(expr);
             }
         }
