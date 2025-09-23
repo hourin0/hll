@@ -155,6 +155,20 @@ impl Expr {
                 }
             }
 
+            // TODO: to eval or not to eval
+            Expr::ListAsn(lst) => {
+                let index = lst.index.eval_to_int(rt) as usize;
+                let list = rt.get_mut(&lst.list).unwrap();
+                if let Expr::Block(list) = list {
+                    if let Some(new_value) = &lst.new_value {
+                        list.exprs[index] = new_value.to_owned();
+                    }
+                    Expr::Nil
+                } else {
+                    panic!("{} not a list", lst.list)
+                }
+            }
+
             Expr::Drop(what) => {
                 for e in &what.ids {
                     match e {
