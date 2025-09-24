@@ -1,4 +1,4 @@
-use std::io::{self, Read};
+use std::{io::{self, Read}, time::Instant};
 
 use logos::Logos;
 
@@ -21,6 +21,8 @@ fn main() {
 
     let src = String::from_utf8(src)
         .expect("Failed to convert STDIN to valid UTF8");
+
+    let before = Instant::now();
 
     let ops: Vec<_> = tokens::Tokens::lexer(&src)
         .collect::<Result<_, _>>()
@@ -51,6 +53,9 @@ fn main() {
     for expr in exprs {
         finexpr = expr.eval(&mut rt);
     }
-    println!("{}", finexpr);
+
+    println!("{} in {}ms",
+        finexpr,
+        before.elapsed().as_micros());
 }
 
