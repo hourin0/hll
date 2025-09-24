@@ -2,6 +2,8 @@ use std::io::{self, Read};
 
 use logos::Logos;
 
+use crate::expr::Expr;
+
 mod builtin;
 mod expr;
 mod parser;
@@ -31,8 +33,8 @@ fn main() {
     */
 
     let mut parser = parser::Parser::new(ops);
-    let expr = match parser.parse() {
-        Ok(expr) => expr,
+    let exprs = match parser.parse_top_level() {
+        Ok(exprs) => exprs,
         Err(what) => {
             eprintln!("{}", what);
             panic!()
@@ -45,6 +47,10 @@ fn main() {
     */
 
     let mut rt = runtime::RuntimeDict::new();
-    expr.eval(&mut rt);
+    let mut finexpr = Expr::Nil;
+    for expr in exprs {
+        finexpr = expr.eval(&mut rt);
+    }
+    println!("{}", finexpr);
 }
 

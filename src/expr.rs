@@ -237,6 +237,7 @@ impl Expr {
                     rt.set(format!("r{counter}"), res);
                 }
 
+                // TODO: make other stuff callable.
                 match &call.callee {
                     Expr::Identifier(iden) => {
                         if let Some(binding) = rt.get(&iden) {

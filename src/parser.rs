@@ -267,5 +267,15 @@ impl Parser {
 
         Ok(expr)
     }
+
+    pub fn parse_top_level(&mut self) -> Result<Vec<Expr>, &'static str> {
+        let mut finexpr: Vec<Expr> = Vec::new();
+
+        while self.current < self.tokens.len() {
+            finexpr.push(self.parse()?);
+        }
+
+        Ok(finexpr)
+    }
 }
 
