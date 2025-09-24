@@ -1,17 +1,15 @@
-{
-    decl(test {
-        println("Hello World");
-    });
-
-    decl(test+ {
-        decl(i 0);
-        loop(not(eq(i r0)) {
-            println("Hello World " i);
-            asn(i add(i 1));
-        });
-    });
-
+decl(test {
     println("Hello World");
-    test();
-    test+(10);
-}
+});
+
+decl(test+ {
+    decl(i 0);
+    loop(not(eq(i r0)) {
+        println("Hello World " i);
+        asn(i add(i 1));
+    });
+});
+
+println("Hello World");
+test();
+test+(10);

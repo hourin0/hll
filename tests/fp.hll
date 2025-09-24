@@ -1,16 +1,14 @@
-{
-    decl(execute_n_times {
-        decl(block r0);
-        decl(times r1);
-        decl(i 0);
+decl(execute_n_times {
+    decl(block r0);
+    decl(times r1);
+    decl(i 0);
 
-        loop(not(eq(i times)) {
-            block();
-            asn(i add(i 1));
-        });
+    loop(not(eq(i times)) {
+        block();
+        asn(i add(i 1));
     });
+});
 
-    decl(test {println("Hello World")})
+decl(test {println("Hello World")})
 
-    execute_n_times(test 15);
-}
+execute_n_times(test 15);

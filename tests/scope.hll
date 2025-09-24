@@ -1,14 +1,11 @@
-{
-    decl(pyon 1);
+decl(pyon 1);
 
-    decl(func {
-        println("inside before declaring pyon: " pyon);
-        decl(pyon 3);
-        println("inside after declaring pyon: " pyon);
-    });
+decl(func {
+    println("inside before declaring pyon: " pyon);
+    decl(pyon 3);
+    println("inside after declaring pyon: " pyon);
+});
 
-    println("outside before calling func(): " pyon);
-    func();
-    println("outside after calling func(): " pyon);
-}
-
+println("outside before calling func(): " pyon);
+func();
+println("outside after calling func(): " pyon);
