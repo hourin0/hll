@@ -3,7 +3,11 @@ use crate::{expr::{Expr, FnCall}, runtime::RuntimeDict};
 pub fn run_builtin_functions(
     call: &Box<FnCall>,
     rt: &mut RuntimeDict) -> Option<Expr> {
-    match call.callee.as_str() {
+    let Expr::Identifier(iden) = &call.callee else {
+        return None
+    };
+
+    match iden.as_str() {
         "print" => {
             for arg in &call.args {
                 print!("{}", arg.eval(rt))

@@ -4,7 +4,7 @@ use crate::{builtin::run_builtin_functions, runtime::RuntimeDict};
 
 #[derive(Debug, Clone)]
 pub struct FnCall {
-    pub callee: String,
+    pub callee: Expr,
     pub args: Vec<Expr>
 }
 
@@ -237,13 +237,20 @@ impl Expr {
                     rt.set(format!("r{counter}"), res);
                 }
 
-                if let Some(binding) = rt.get(&call.callee) {
-                    let res = binding.clone().eval(rt);
-                    rt.pop_scope();
-                    res
-                } else {
-                    panic!("unknown call {}", call.callee)
+                match &call.callee {
+                    Expr::Identifier(iden) => {
+                        if let Some(binding) = rt.get(&iden) {
+                            let res = binding.clone().eval(rt);
+                            rt.pop_scope();
+                            res
+                        } else {
+                            panic!("unknown call {}", call.callee)
+                        }
+                    }
+
+                    _ => panic!("{} is not callable", call.callee),
                 }
+
             }
 
             _ => self.clone(),

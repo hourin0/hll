@@ -116,7 +116,7 @@ impl Parser {
         }
 
         Ok(Expr::Call(Box::new(FnCall {
-            callee: name.to_owned(),
+            callee: Expr::Identifier(name.to_owned()),
             args
         })))
     }
@@ -148,6 +148,10 @@ impl Parser {
                 Block{exprs}
             )
         ))
+    }
+
+    fn parse_primary(&mut self) -> Result<Expr, &'static str> {
+        todo!()
     }
 
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
