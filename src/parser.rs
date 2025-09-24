@@ -151,10 +151,6 @@ impl Parser {
     }
 
     fn parse_primary(&mut self) -> Result<Expr, &'static str> {
-        todo!()
-    }
-
-    pub fn parse(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
             // Ignore comment (and macros, for now)
             Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::Nil),
@@ -232,14 +228,44 @@ impl Parser {
 
             Some(Tokens::Identifier(what)) => {
                 let name = what.clone();
-                match self.peek() {
-                    Some(&Tokens::ParenOpen) => self.parse_call(&name),
-                    _ => Ok(Expr::Identifier(name))
-                }
+                Ok(Expr::Identifier(name))
             },
 
-            _ => Err("unexpected token"),
+            _ => Err("unexpected token in primary expr"),
         }
+    }
+
+    pub fn parse(&mut self) -> Result<Expr, &'static str> {
+        let mut expr = self.parse_primary()?;
+
+        loop {
+            match self.peek() {
+                Some(Tokens::ParenOpen) => {
+                    self.next();
+                    let mut args: Vec<Expr> = Vec::new();
+
+                    while let Some(token) = self.peek() {
+                        match token {
+                            Tokens::ParenClose => {
+                                self.next();
+                                break;
+                            }
+
+                            _ => args.push(self.parse()?),
+                        }
+                    }
+
+                    expr = Expr::Call(Box::new(FnCall {
+                        callee: expr,
+                        args
+                    }))
+                }
+
+                _ => break,
+            }
+        }
+
+        Ok(expr)
     }
 }
 
