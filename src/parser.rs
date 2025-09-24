@@ -273,6 +273,10 @@ impl Parser {
 
         while self.current < self.tokens.len() {
             finexpr.push(self.parse()?);
+
+            if self.peek() == Some(&Tokens::Semicolon) {
+                self.next();
+            }
         }
 
         Ok(finexpr)
