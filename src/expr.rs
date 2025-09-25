@@ -111,7 +111,7 @@ impl Expr {
 
     pub fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
         let g = self.eval(rt);
-        
+
 
         match g {
             Expr::Number(n) => n>0.0,
@@ -233,6 +233,9 @@ impl Expr {
                 for counter in 0..call.args.len() {
                     let res = call.args[counter].eval(rt);
                     rt.set(format!("r{counter}"), res);
+
+                    let rc = Expr::Number(call.args.len() as f32);
+                    rt.set("rc".to_owned(), rc);
                 }
 
                 // TODO: make other stuff callable.
