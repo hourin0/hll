@@ -111,14 +111,14 @@ impl Expr {
 
     pub fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
         let g = self.eval(rt);
-        let res = match g {
+        
+
+        match g {
             Expr::Number(n) => n>0.0,
             Expr::Boolean(b) => b,
             Expr::Nil => false,
             _ => panic!("cannot evaluate to true-false"),
-        };
-
-        res
+        }
     }
 
     fn eval_declaration_rhs(&self, rt: &mut RuntimeDict)
@@ -203,12 +203,10 @@ impl Expr {
 
                 if is_true {
                     clause.if_true.eval(rt)
+                } else if let Some(shit) = &clause.otherwise {
+                    shit.eval(rt)
                 } else {
-                    if let Some(shit) = &clause.otherwise {
-                        shit.eval(rt)
-                    } else {
-                        Expr::Nil
-                    }
+                    Expr::Nil
                 }
             }
 
@@ -240,7 +238,7 @@ impl Expr {
                 // TODO: make other stuff callable.
                 match &call.callee {
                     Expr::Identifier(iden) => {
-                        if let Some(binding) = rt.get(&iden) {
+                        if let Some(binding) = rt.get(iden) {
                             let res = binding.clone().eval(rt);
                             rt.pop_scope();
                             res

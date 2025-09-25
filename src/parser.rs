@@ -92,9 +92,9 @@ impl Parser {
         // Eats the closing paren
         self.next();
 
-        return Ok(Expr::If(Box::new(
+        Ok(Expr::If(Box::new(
             IfClause{cond, if_true, otherwise}
-        )));
+        )))
     }
 
     fn parse_call(&mut self, name: &str) -> Result<Expr, &'static str> {

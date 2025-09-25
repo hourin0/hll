@@ -45,7 +45,7 @@ impl RuntimeDict {
 
     pub fn assign(&mut self, name: String, e: Expr) -> Result<(), ()> {
         for level in (0..=self.level).rev() {
-            if self.entries[level].get(&name) != None {
+            if self.entries[level].get(&name).is_some() {
                 self.entries[level].insert(name, e);
                 return Ok(());
             }
