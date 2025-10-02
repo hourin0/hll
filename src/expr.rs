@@ -101,7 +101,7 @@ impl Display for Expr {
 
 impl Expr {
     pub fn eval_to_int(&self, rt: &mut RuntimeDict) -> f32 {
-        match self.eval(rt) {
+        match self.eval_with_block(rt) {
             Expr::Number(num) => num,
             Expr::Boolean(b) => if b { 1.0 } else { 0.0 },
             Expr::Nil => 0.0,
@@ -110,7 +110,7 @@ impl Expr {
     }
 
     pub fn eval_to_bool(&self, rt: &mut RuntimeDict) -> bool {
-        let g = self.eval(rt);
+        let g = self.eval_with_block(rt);
 
 
         match g {
@@ -129,20 +129,24 @@ impl Expr {
         }
     }
 
-    pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
-        match self {
-            Expr::Block(exprs) => {
-                let mut final_result = Expr::default();
-                rt.push_scope();
+    pub fn eval_with_block(&self, rt: &mut RuntimeDict) -> Expr {
+        if let Expr::Block(block) = self {
+            let mut final_result = Expr::default();
+            rt.push_scope();
 
-                for e in &exprs.exprs {
-                    final_result = e.eval(rt)
-                }
-
-                rt.pop_scope();
-                final_result
+            for e in &block.exprs {
+                final_result = e.eval(rt)
             }
 
+            rt.pop_scope();
+            final_result
+        } else {
+            self.eval(rt)
+        }
+    }
+
+    pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
+        match self {
             Expr::ListGet(lst) => {
                 let index = lst.index.eval_to_int(rt) as usize;
                 let list = rt.get(&lst.list).unwrap();
@@ -192,7 +196,7 @@ impl Expr {
                 let mut last = Expr::Nil;
 
                 while l.cond.eval_to_bool(rt) {
-                    last = l.body.eval(rt);
+                    last = l.body.eval_with_block(rt);
                 }
 
                 last
@@ -202,9 +206,9 @@ impl Expr {
                 let is_true = clause.cond.eval_to_bool(rt);
 
                 if is_true {
-                    clause.if_true.eval(rt)
+                    clause.if_true.eval_with_block(rt)
                 } else if let Some(shit) = &clause.otherwise {
-                    shit.eval(rt)
+                    shit.eval_with_block(rt)
                 } else {
                     Expr::Nil
                 }
@@ -242,12 +246,26 @@ impl Expr {
                 match &call.callee {
                     Expr::Identifier(iden) => {
                         if let Some(binding) = rt.get(iden) {
-                            let res = binding.clone().eval(rt);
+                            let res = binding.clone().eval_with_block(rt);
                             rt.pop_scope();
                             res
                         } else {
                             panic!("unknown call {}", call.callee)
                         }
+                    }
+
+                    Expr::Block(block) => {
+                        Expr::Block(block.clone()).eval_with_block(rt)
+                    }
+
+                    Expr::Call(call) => {
+                        Expr::Call(call.to_owned())
+                            .eval_with_block(rt)
+                    }
+
+                    Expr::ListGet(lst) => {
+                        Expr::ListGet(lst.to_owned())
+                            .eval_with_block(rt)
                     }
 
                     _ => panic!("{} is not callable", call.callee),

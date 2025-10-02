@@ -5,6 +5,7 @@ use logos::Logos;
 use crate::expr::Expr;
 
 mod builtin;
+mod error;
 mod expr;
 mod parser;
 mod runtime;

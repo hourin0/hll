@@ -1,0 +1,29 @@
+decl(x 5);
+
+{
+    // The block is moved into someblock. We can call
+    // someblock is a function now. When we call someblock(),
+    // x's value at call time is evaluated and returned instead.
+    decl(someblock { add(x 5); });
+    println(someblock());
+    decl(x 10);
+    println(someblock());
+} ();
+// Note that the parentheses after the block is required, even if
+// you're using the block for scoping. Otherwise, the entire block
+// will be unevaluated and Expr::Block is returned instead.
+
+{
+    // Here, the value of add(x 5) is immediately evaluated and
+    // moved into nonblock. So the value 10 is stored in nonblock,
+    // and doesn't change even when x is modified.
+    decl(nonblock { add(x 5); }());
+    println(nonblock);
+    decl(x 10);
+    println(nonblock);
+} ();
+
+// Flexing the superiority of this lang. This should print 15.
+asn(x 5);
+println(add({add(x 6)} 4));
+
