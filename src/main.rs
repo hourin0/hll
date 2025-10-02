@@ -10,6 +10,7 @@ mod expr;
 mod parser;
 mod runtime;
 mod tokens;
+mod tree;
 
 mod dc_elim;
 
