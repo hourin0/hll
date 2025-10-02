@@ -28,13 +28,11 @@ Branching, loop, and binding (we don't use variable here) declaration or
 assigning new value to a binding all have syntax similar to a function call.
 
 ```
-{
-    decl(main {
-        println("Hello World")
-    })
+decl(main {
+    println("Hello World")
+})
 
-    main()
-}
+main()
 ```
 
 ### Dynamic type and function-first
@@ -47,13 +45,11 @@ functions this way. And you can also pass functions this way too.
 Check `test/fp.hll` for example of passing a function as parameter.
 
 ```
-{
-    decl(x 1);
-    println(x); // prints 1
+decl(x 1);
+println(x); // prints 1
 
-    asn(x "meow");
-    println(x); // prints "meow"
-}
+asn(x "meow");
+println(x); // prints "meow"
 ```
 
 ### Blocks
