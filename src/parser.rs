@@ -166,11 +166,32 @@ impl Parser {
         }
     }
 
+    fn parse_tags(&mut self) -> Result<Vec<TagTokens>, &'static str> {
+        let mut tags: Vec<TagTokens> = Vec::new();
+
+        loop {
+            match self.peek() {
+                Some(Tokens::Tag(tagstr)) => {
+                    let parsed = Self::parse_tag(tagstr)?;
+                    if let Some(tag) = parsed {
+                        tags.push(tag);
+                    }
+                }
+
+                _ => break,
+            }
+
+            self.next();
+        }
+
+        Ok(tags)
+    }
+
     fn parse_primary(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
             // Ignore comment (and macros, for now)
             Some(Tokens::Comment)  => Ok(Expr::Nil),
-            Some(Tokens::Tag) => Err("tags not allowed in primary exprs"),
+            Some(Tokens::Tag(_)) => Err("tags not allowed in primary exprs"),
 
             Some(Tokens::Bool(b)) => Ok(Expr::Boolean(*b)),
 
@@ -253,6 +274,12 @@ impl Parser {
     }
 
     pub fn parse(&mut self) -> Result<Expr, &'static str> {
+        let tags = self.parse_tags()?;
+
+        if tags.len() > 0 {
+            println!("attached tags {:?}", tags);
+        }
+
         let mut expr = self.parse_primary()?;
 
         loop {
