@@ -6,8 +6,12 @@ pub enum Tokens {
     #[regex("//.*")]
     Comment,
 
-    #[regex("#.*")]
-    Tag,
+    #[regex(r"#[^\s#]*", |x| {
+        let mut tagstr = x.slice().to_owned();
+        tagstr.remove(0);
+        tagstr
+    })]
+    Tag(String),
 
     #[token("true", |_| true)]
     #[token("false", |_| false)]
