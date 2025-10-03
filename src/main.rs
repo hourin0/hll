@@ -6,6 +6,7 @@ use crate::expr::Expr;
 
 mod builtin;
 mod error;
+mod evaluate;
 mod expr;
 mod parser;
 mod runtime;
