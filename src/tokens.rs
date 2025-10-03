@@ -7,7 +7,7 @@ pub enum Tokens {
     Comment,
 
     #[regex("#.*")]
-    Macro,
+    Tag,
 
     #[token("true", |_| true)]
     #[token("false", |_| false)]

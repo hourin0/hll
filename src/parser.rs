@@ -1,6 +1,8 @@
 use std::vec;
 
-use crate::{expr::*, tokens::Tokens};
+use logos::Logos;
+
+use crate::{expr::*, tags::TagTokens, tokens::Tokens};
 
 pub struct Parser {
     tokens: Vec<Tokens>,
@@ -121,7 +123,7 @@ impl Parser {
         })))
     }
 
-    pub fn parse_block(&mut self) -> Result<Expr, &'static str> {
+    fn parse_block(&mut self) -> Result<Expr, &'static str> {
         let mut exprs: Vec<Expr> = vec![];
 
         while let Some(token) = self.peek() {
@@ -150,10 +152,25 @@ impl Parser {
         ))
     }
 
+    fn parse_tag(tag: &str) -> Result<Option<TagTokens>, &'static str> {
+        let lexer = TagTokens::lexer(tag);
+        let parsed_tags: Vec<_> = match lexer.collect::<Result<_, _>>() {
+            Ok(x) => x,
+            Err(_) => return Err("error parsing tag"),
+        };
+
+        if let Some(tag) = parsed_tags.first() {
+            Ok(Some(tag.to_owned()))
+        } else {
+            Ok(None)
+        }
+    }
+
     fn parse_primary(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
             // Ignore comment (and macros, for now)
-            Some(Tokens::Comment) | Some(Tokens::Macro) => Ok(Expr::Nil),
+            Some(Tokens::Comment)  => Ok(Expr::Nil),
+            Some(Tokens::Tag) => Err("tags not allowed in primary exprs"),
 
             Some(Tokens::Bool(b)) => Ok(Expr::Boolean(*b)),
 

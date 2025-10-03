@@ -10,6 +10,7 @@ mod evaluate;
 mod expr;
 mod parser;
 mod runtime;
+mod tags;
 mod tokens;
 mod tree;
 
