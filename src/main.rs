@@ -1,5 +1,6 @@
-use std::{io::{self, Read}, time::Instant};
+use std::{fs, io::{self, Read}, time::Instant};
 
+use clap::Parser;
 use logos::Logos;
 
 use crate::expr::Expr;
@@ -16,27 +17,42 @@ mod tree;
 
 mod dc_elim;
 
-fn main() {
-    let mut src = Vec::new();
-    let stdin = io::stdin();
-    let mut handle = stdin.lock();
-    handle.read_to_end(&mut src)
-        .expect("Failed to read from STDIN");
+#[derive(clap::Parser)]
+struct Arguments {
+    file: Option<String>,
+    // TODO: add options for benchmarking and stuff
+}
 
-    let src = String::from_utf8(src)
-        .expect("Failed to convert STDIN to valid UTF8");
+fn get_src(args: &Arguments) -> String {
+    match args.file.as_deref() {
+        None | Some("--") => {
+            let mut src = Vec::new();
+
+            let stdin = io::stdin();
+            let mut handle = stdin.lock();
+            handle.read_to_end(&mut src)
+                .expect("Failed to read from STDIN");
+
+            String::from_utf8(src)
+                .expect("Failed to convert STDIN to valid UTF8")
+        }
+
+        Some(file) => {
+            fs::exists(file).expect("file not found");
+            fs::read_to_string(file).unwrap()
+        }
+    }
+}
+
+fn main() {
+    let args = Arguments::parse();
+    let src = get_src(&args);
 
     let before = Instant::now();
 
     let ops: Vec<_> = tokens::Tokens::lexer(&src)
         .collect::<Result<_, _>>()
         .unwrap();
-
-    /*
-    for token in &ops {
-        println!("{:?}", token);
-    }
-    */
 
     let mut parser = parser::Parser::new(ops);
     let exprs = match parser.parse_top_level() {
@@ -46,11 +62,6 @@ fn main() {
             panic!()
         }
     };
-
-    /*
-    println!("AST:");
-    println!("{:?}", expr);
-    */
 
     let mut rt = runtime::RuntimeDict::new();
     let mut finexpr = Expr::Nil;
