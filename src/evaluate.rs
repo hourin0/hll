@@ -15,7 +15,7 @@ impl TaggedExpr {
                 let value = what.expr.eval_declaration_rhs(rt);
                 match rt.assign(what.name.to_owned(), value) {
                     Ok(_) => Expr::Nil,
-                    Err(_) => panic!("unbound identifier {}", what.name)
+                    Err(why) => panic!("{} is {}", what.name, why)
                 }
             }
 
@@ -149,7 +149,7 @@ impl Expr {
                 let value = what.expr.eval_declaration_rhs(rt);
                 match rt.assign(what.name.to_owned(), value) {
                     Ok(_) => Expr::Nil,
-                    Err(_) => panic!("unbound identifier {}", what.name)
+                    Err(why) => panic!("{} is {}", what.name, why)
                 }
             }
 

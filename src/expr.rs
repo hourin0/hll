@@ -66,6 +66,13 @@ pub enum Expr {
     Call(Box<FnCall>),
 }
 
+impl Expr {
+    pub fn same_variant(&self, another: &Expr) -> bool {
+        use std::mem;
+        mem::discriminant(self) == mem::discriminant(another)
+    }
+}
+
 impl PartialEq for Expr {
     fn eq(&self, other: &Self) -> bool {
         match self {

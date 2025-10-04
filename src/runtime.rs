@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::expr::{Expr, TaggedExpr};
+use crate::{expr::{Expr, TaggedExpr}, tags::TagTokens};
 
 pub struct RuntimeDict {
     entries: Vec<HashMap<String, TaggedExpr>>,
@@ -44,15 +44,26 @@ impl RuntimeDict {
         None
     }
 
-    pub fn assign(&mut self, name: String, e: Expr) -> Result<(), ()> {
+    pub fn assign(&mut self, name: String, e: Expr) -> Result<(), &'static str> {
         for level in (0..=self.level).rev() {
-            if self.entries[level].get(&name).is_some() {
-                self.entries[level].insert(name, TaggedExpr::default_tag(e));
+            if let Some(expr) = self.entries[level].get(&name) {
+                let tags = expr.tags().to_owned();
+                if tags.contains(&TagTokens::Immutable) {
+                    return Err("immutable");
+                }
+                else if tags.contains(&TagTokens::Typed) {
+                    if !e.same_variant(&expr.expr) {
+                        return Err("typed");
+                    }
+                }
+
+                let expr = TaggedExpr::attach_tags(e, tags);
+                self.entries[level].insert(name, expr);
                 return Ok(());
             }
         }
 
-        Err(())
+        Err("unbound")
     }
 
     pub fn set_untagged(&mut self, name: String, e: Expr) {
