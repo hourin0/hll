@@ -1,16 +1,15 @@
 use std::collections::HashMap;
 
-use crate::expr::Expr;
+use crate::expr::{Expr, TaggedExpr};
 
-#[derive(Debug)]
 pub struct RuntimeDict {
-    entries: Vec<HashMap<String, Expr>>,
+    entries: Vec<HashMap<String, TaggedExpr>>,
     level: usize,
 }
 
 impl RuntimeDict {
     pub fn new() -> Self {
-        let mut entries: Vec<HashMap<String, Expr>> = Vec::new();
+        let mut entries: Vec<HashMap<String, TaggedExpr>> = Vec::new();
         entries.push(HashMap::default());
         RuntimeDict { entries, level: 0 }
     }
@@ -22,7 +21,7 @@ impl RuntimeDict {
             .take(self.level+1);
         for level in iter {
             if let Some(expr) = level.get(name) {
-                return Some(expr);
+                return Some(&expr.expr);
             }
         }
 
@@ -36,7 +35,7 @@ impl RuntimeDict {
             .take(self.level+1);
         for level in iter {
             if let Some(expr) = level.get_mut(name) {
-                return Some(expr);
+                return Some(&mut expr.expr);
             }
         }
 
@@ -46,7 +45,7 @@ impl RuntimeDict {
     pub fn assign(&mut self, name: String, e: Expr) -> Result<(), ()> {
         for level in (0..=self.level).rev() {
             if self.entries[level].get(&name).is_some() {
-                self.entries[level].insert(name, e);
+                self.entries[level].insert(name, TaggedExpr::default_tag(e));
                 return Ok(());
             }
         }
@@ -55,7 +54,7 @@ impl RuntimeDict {
     }
 
     pub fn set(&mut self, name: String, e: Expr) {
-        self.entries[self.level].insert(name, e);
+        self.entries[self.level].insert(name, TaggedExpr::default_tag(e));
     }
 
     pub fn drop(&mut self, name: &str) {

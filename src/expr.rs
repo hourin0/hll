@@ -1,5 +1,7 @@
 use std::fmt::Display;
 
+use crate::tags::TagTokens;
+
 #[derive(Debug, Clone)]
 pub struct FnCall {
     pub callee: Expr,
@@ -94,6 +96,25 @@ impl Display for Expr {
             Expr::Boolean(b) => write!(f, "{}", b),
             _ => write!(f, "{:?}", self),
         }
+    }
+}
+
+pub struct TaggedExpr {
+    pub expr: Expr,
+    tags: Vec<TagTokens>,
+}
+
+impl TaggedExpr {
+    pub fn default_tag(expr: Expr) -> Self {
+        TaggedExpr { expr, tags: Vec::new() }
+    }
+
+    pub fn attach_tags(expr: Expr, tags: Vec<TagTokens>) -> Self {
+        TaggedExpr { expr, tags }
+    }
+
+    pub fn tags(&self) -> &Vec<TagTokens> {
+        &self.tags
     }
 }
 
