@@ -19,6 +19,7 @@ impl RuntimeDict {
             .iter()
             .rev()
             .take(self.level+1);
+
         for level in iter {
             if let Some(expr) = level.get(name) {
                 return Some(&expr.expr);
@@ -33,6 +34,7 @@ impl RuntimeDict {
             .iter_mut()
             .rev()
             .take(self.level+1);
+
         for level in iter {
             if let Some(expr) = level.get_mut(name) {
                 return Some(&mut expr.expr);
@@ -53,8 +55,12 @@ impl RuntimeDict {
         Err(())
     }
 
-    pub fn set(&mut self, name: String, e: Expr) {
-        self.entries[self.level].insert(name, TaggedExpr::default_tag(e));
+    pub fn set_untagged(&mut self, name: String, e: Expr) {
+        self.set(name, TaggedExpr::default_tag(e));
+    }
+
+    pub fn set(&mut self, name: String, e: TaggedExpr) {
+        self.entries[self.level].insert(name, e);
     }
 
     pub fn drop(&mut self, name: &str) {

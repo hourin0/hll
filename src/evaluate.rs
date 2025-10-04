@@ -2,7 +2,23 @@ use crate::{builtin::run_builtin_functions, expr::*, runtime::RuntimeDict};
 
 impl TaggedExpr {
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
-        match self.expr {
+        match &self.expr {
+            Expr::Decl(what) => {
+                let val = what.expr.eval_declaration_rhs(rt);
+                let tags = self.tags().to_owned();
+                let tagged = TaggedExpr::attach_tags(val, tags);
+                rt.set(what.name.to_owned(), tagged);
+                Expr::Nil
+            },
+
+            Expr::Assign(what) => {
+                let value = what.expr.eval_declaration_rhs(rt);
+                match rt.assign(what.name.to_owned(), value) {
+                    Ok(_) => Expr::Nil,
+                    Err(_) => panic!("unbound identifier {}", what.name)
+                }
+            }
+
             _ => self.expr.eval(rt),
         }
     }
@@ -125,7 +141,7 @@ impl Expr {
 
             Expr::Decl(what) => {
                 let val = what.expr.eval_declaration_rhs(rt);
-                rt.set(what.name.to_owned(), val);
+                rt.set_untagged(what.name.to_owned(), val);
                 Expr::Nil
             },
 
@@ -145,10 +161,10 @@ impl Expr {
                 rt.push_scope();
                 for counter in 0..call.args.len() {
                     let res = call.args[counter].eval(rt);
-                    rt.set(format!("r{counter}"), res);
+                    rt.set_untagged(format!("r{counter}"), res);
 
                     let rc = Expr::Number(call.args.len() as f32);
-                    rt.set("rc".to_owned(), rc);
+                    rt.set_untagged("rc".to_owned(), rc);
                 }
 
                 // TODO: make other stuff callable.
