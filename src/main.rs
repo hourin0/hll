@@ -1,4 +1,4 @@
-use std::{fs, io::{self, Read}, time::Instant};
+use std::{fs, io::{self, Read}, process::ExitCode, time::Instant};
 
 use clap::Parser;
 use logos::Logos;
@@ -19,7 +19,14 @@ mod dc_elim;
 
 #[derive(clap::Parser)]
 struct Arguments {
+    /// HLL source code file. Leave empty or use '--' to
+    /// read from STDIN.
     file: Option<String>,
+
+    /// Value expected at program's end.
+    #[arg(short = 'e', long = "expect")]
+    expect: Option<f32>,
+
     // TODO: add options for benchmarking and stuff
 }
 
@@ -44,7 +51,18 @@ fn get_src(args: &Arguments) -> String {
     }
 }
 
-fn main() {
+fn check_expectation(expr: &Expr, args: &Arguments) -> bool {
+    if let Some(num) = args.expect {
+        match expr {
+            Expr::Number(x) => *x == num,
+            _ => false,
+        }
+    } else {
+        true
+    }
+}
+
+fn main() -> ExitCode {
     let args = Arguments::parse();
     let src = get_src(&args);
 
@@ -69,8 +87,15 @@ fn main() {
         finexpr = expr.eval(&mut rt);
     }
 
-    println!("{} in {}ms",
+    eprintln!("{} in {}ms",
         finexpr,
         before.elapsed().as_micros());
+
+    if check_expectation(&finexpr, &args) {
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("Failure: expected {}", args.expect.unwrap());
+        ExitCode::FAILURE
+    }
 }
 
