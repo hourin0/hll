@@ -1,4 +1,12 @@
-use crate::{builtin::run_builtin_functions, expr::Expr, runtime::RuntimeDict};
+use crate::{builtin::run_builtin_functions, expr::*, runtime::RuntimeDict};
+
+impl TaggedExpr {
+    pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
+        match self.expr {
+            _ => self.expr.eval(rt),
+        }
+    }
+}
 
 impl Expr {
     pub fn eval_to_int(&self, rt: &mut RuntimeDict) -> f32 {

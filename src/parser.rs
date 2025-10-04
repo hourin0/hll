@@ -44,12 +44,12 @@ impl Parser {
 
         let index = match self.peek() {
             Some(Tokens::ParenClose) => return Err("index is required"),
-            _ => self.parse().unwrap()
+            _ => self.parse_strip().unwrap()
         };
 
         let new_value: Option<Expr> = match self.peek() {
             Some(Tokens::ParenClose) => None,
-            _ => Some(self.parse().unwrap())
+            _ => Some(self.parse_strip().unwrap())
         };
 
         self.expect(&Tokens::ParenClose).unwrap();
@@ -70,7 +70,7 @@ impl Parser {
             _ => return Err("expected identifier")
         };
 
-        let expr = self.parse().unwrap();
+        let expr = self.parse_strip().unwrap();
 
         match self.next() {
             Some(Tokens::ParenClose) =>
@@ -83,12 +83,12 @@ impl Parser {
         // Eats the opening paren
         self.next();
 
-        let cond = self.parse().unwrap();
-        let if_true = self.parse().unwrap();
+        let cond = self.parse_strip().unwrap();
+        let if_true = self.parse_strip().unwrap();
 
         let otherwise: Option<Expr> = match self.peek() {
             Some(Tokens::ParenClose) => None,
-            _ => Some(self.parse().unwrap())
+            _ => Some(self.parse_strip().unwrap())
         };
 
         // Eats the closing paren
@@ -111,7 +111,7 @@ impl Parser {
                 }
 
                 _ => {
-                    let arg = self.parse().unwrap();
+                    let arg = self.parse_strip().unwrap();
                     args.push(arg);
                 }
             }
@@ -139,7 +139,7 @@ impl Parser {
                 },
 
                 _ => {
-                    let expr = self.parse().unwrap();
+                    let expr = self.parse_strip().unwrap();
                     exprs.push(expr);
                 }
             }
@@ -217,13 +217,13 @@ impl Parser {
                 self.expect(&Tokens::ParenOpen).unwrap();
                 self.next();
 
-                let cond = self.parse()?;
+                let cond = self.parse_strip()?;
                 let body = match self.peek() {
                     Some(Tokens::ParenClose) => {
                         return Err("BU")
                     },
 
-                    _ => self.parse()?
+                    _ => self.parse_strip()?
                 };
 
                 self.next();
@@ -247,7 +247,7 @@ impl Parser {
                         }
 
                         _ => {
-                            let arg = self.parse().unwrap();
+                            let arg = self.parse_strip().unwrap();
                             args.push(arg);
                         }
                     }
@@ -273,7 +273,14 @@ impl Parser {
         }
     }
 
-    pub fn parse(&mut self) -> Result<Expr, &'static str> {
+    pub fn parse_strip(&mut self) -> Result<Expr, &'static str> {
+        match self.parse() {
+            Ok(tagged_expr) => Ok(tagged_expr.strip()),
+            Err(what) => Err(what),
+        }
+    }
+
+    pub fn parse(&mut self) -> Result<TaggedExpr, &'static str> {
         let tags = self.parse_tags()?;
 
         if tags.len() > 0 {
@@ -295,7 +302,7 @@ impl Parser {
                                 break;
                             }
 
-                            _ => args.push(self.parse()?),
+                            _ => args.push(self.parse()?.strip()),
                         }
                     }
 
@@ -309,11 +316,11 @@ impl Parser {
             }
         }
 
-        Ok(expr)
+        Ok(TaggedExpr::attach_tags(expr, tags))
     }
 
-    pub fn parse_top_level(&mut self) -> Result<Vec<Expr>, &'static str> {
-        let mut finexpr: Vec<Expr> = Vec::new();
+    pub fn parse_top_level(&mut self) -> Result<Vec<TaggedExpr>, &'static str> {
+        let mut finexpr: Vec<TaggedExpr> = Vec::new();
 
         while self.current < self.tokens.len() {
             finexpr.push(self.parse()?);

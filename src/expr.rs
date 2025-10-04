@@ -113,6 +113,10 @@ impl TaggedExpr {
         TaggedExpr { expr, tags }
     }
 
+    pub fn strip(&self) -> Expr {
+        self.expr.clone()
+    }
+
     pub fn tags(&self) -> &Vec<TagTokens> {
         &self.tags
     }
