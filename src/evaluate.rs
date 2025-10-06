@@ -169,11 +169,13 @@ impl Expr {
 
                 rt.push_scope();
                 for counter in 0..call.args.len() {
+                    // Ignore the result of set_untagged as there shouldn't
+                    // be a tag conflict in the params scope.
                     let res = call.args[counter].eval(rt);
-                    rt.set_untagged(format!("r{counter}"), res);
+                    let _ = rt.set_untagged(format!("r{counter}"), res);
 
                     let rc = Expr::Number(call.args.len() as f32);
-                    rt.set_untagged("rc".to_owned(), rc);
+                    let _ = rt.set_untagged("rc".to_owned(), rc);
                 }
 
                 // TODO: make other stuff callable.
