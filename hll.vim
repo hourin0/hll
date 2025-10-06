@@ -21,7 +21,7 @@ syn region hBrace matchgroup=hBrace start="{" end="}" contains=TOP,hBrace
 syn keyword hBuiltins print println
 syn keyword hBuiltins add sub mul div mod
 syn keyword hBuiltins and or not
-syn keyword hBuiltins eq
+syn keyword hBuiltins eq gr
 
 hi def link hBuiltins Function
 hi def link hKeyword Keyword
