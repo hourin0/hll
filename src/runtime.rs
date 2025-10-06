@@ -66,12 +66,23 @@ impl RuntimeDict {
         Err("unbound")
     }
 
-    pub fn set_untagged(&mut self, name: String, e: Expr) {
-        self.set(name, TaggedExpr::default_tag(e));
+    pub fn set_untagged(&mut self, name: String, e: Expr)
+        -> Result<(), &'static str> {
+        self.set(name, TaggedExpr::default_tag(e))
     }
 
-    pub fn set(&mut self, name: String, e: TaggedExpr) {
+    pub fn set(&mut self, name: String, e: TaggedExpr)
+        -> Result<(), &'static str> {
+        for level in 0..=self.level {
+            if let Some(expr) = self.entries[level].get(&name) {
+                if expr.tags().contains(&TagTokens::NoShadow) {
+                    return Err("no shadow")
+                }
+            }
+        }
+
         self.entries[self.level].insert(name, e);
+        Ok(())
     }
 
     pub fn drop(&mut self, name: &str) -> Result<(), &'static str> {

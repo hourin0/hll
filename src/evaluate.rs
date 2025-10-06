@@ -7,8 +7,10 @@ impl TaggedExpr {
                 let val = what.expr.eval_declaration_rhs(rt);
                 let tags = self.tags().to_owned();
                 let tagged = TaggedExpr::attach_tags(val, tags);
-                rt.set(what.name.to_owned(), tagged);
-                Expr::Nil
+                match rt.set(what.name.to_owned(), tagged) {
+                    Ok(_) => Expr::Nil,
+                    Err(why) => panic!("{} is {}", what.name, why)
+                }
             },
 
             Expr::Assign(what) => {
@@ -146,8 +148,10 @@ impl Expr {
 
             Expr::Decl(what) => {
                 let val = what.expr.eval_declaration_rhs(rt);
-                rt.set_untagged(what.name.to_owned(), val);
-                Expr::Nil
+                match rt.set_untagged(what.name.to_owned(), val) {
+                    Ok(_) => Expr::Nil,
+                    Err(why) => panic!("{} is {}", what.name, why)
+                }
             },
 
             Expr::Assign(what) => {
