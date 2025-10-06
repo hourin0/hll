@@ -35,6 +35,12 @@ pub fn run_builtin_functions(
             Some(Expr::Boolean(lhs > rhs))
         }
 
+        "lt" => {
+            let lhs = call.args[0].eval_to_int(rt);
+            let rhs = call.args[1].eval_to_int(rt);
+            Some(Expr::Boolean(lhs < rhs))
+        }
+
         "and" => {
             let mut res = call.args[0].eval_to_bool(rt);
             for arg in call.args.iter().skip(1) {
