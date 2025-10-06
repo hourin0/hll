@@ -54,7 +54,7 @@ impl Expr {
         }
     }
 
-    pub fn eval_with_block(&self, rt: &mut RuntimeDict) -> Expr {
+    fn eval_with_block(&self, rt: &mut RuntimeDict) -> Expr {
         if let Expr::Block(block) = self {
             let mut final_result = Expr::default();
             rt.push_scope();
@@ -101,7 +101,12 @@ impl Expr {
             Expr::Drop(what) => {
                 for e in &what.ids {
                     match e {
-                        Expr::Identifier(id) => rt.drop(id),
+                        Expr::Identifier(id) =>
+                            match rt.drop(id) {
+                                Ok(_) => {},
+                                Err(why) => panic!("{} is {}", id, why)
+                            }
+
                         _ => panic!("can only drop() identifiers"),
                     }
                 }

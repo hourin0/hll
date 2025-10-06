@@ -11,5 +11,8 @@ pub enum TagTokens {
 
     #[token("no_drop")]
     NoDrop,
+
+    #[token("no_shadow")]
+    NoShadow,
 }
 

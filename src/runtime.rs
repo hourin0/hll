@@ -74,8 +74,18 @@ impl RuntimeDict {
         self.entries[self.level].insert(name, e);
     }
 
-    pub fn drop(&mut self, name: &str) {
-        self.entries[self.level].remove(name);
+    pub fn drop(&mut self, name: &str) -> Result<(), &'static str> {
+        let stack_level = &mut self.entries[self.level];
+        if let Some(expr) = stack_level.remove(name) {
+            if expr.tags().contains(&TagTokens::NoDrop) {
+                stack_level.insert(name.to_owned(), expr);
+                Err("no drop")
+            } else {
+                Ok(())
+            }
+        } else {
+            Err("unbound")
+        }
     }
 
     pub fn push_scope(&mut self) {
