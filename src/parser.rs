@@ -210,6 +210,9 @@ impl Parser {
             Some(Tokens::ListGet) =>
                 Ok(Expr::ListGet(self.parse_listop().unwrap())),
 
+            Some(Tokens::ListPush) =>
+                Ok(Expr::ListPush(self.parse_listop().unwrap())),
+
             Some(Tokens::ListAsn) =>
                 Ok(Expr::ListAsn(self.parse_listop().unwrap())),
 

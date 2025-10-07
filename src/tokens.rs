@@ -31,6 +31,7 @@ pub enum Tokens {
     #[token("lst::get")] ListGet,
     #[token("lst::asn")] ListAsn,
     #[token("lst::len")] ListLen,
+    #[token("lst::push")] ListPush,
 
     #[token("if")] If,
     #[token("loop")] Loop,

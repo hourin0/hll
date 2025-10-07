@@ -59,9 +59,11 @@ pub enum Expr {
     Decl(Box<Declaration>),
     Assign(Box<Declaration>),
     Drop(Box<IdentifierList>),
+
     ListGet(Box<ListOp>),
     ListAsn(Box<ListOp>),
     ListLen(Box<ListOp>),
+    ListPush(Box<ListOp>),
 
     Block(Box<Block>),
     Call(Box<FnCall>),

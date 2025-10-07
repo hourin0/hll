@@ -109,6 +109,23 @@ impl Expr {
                 }
             }
 
+            Expr::ListPush(lst) => {
+                let index = lst.index.eval_to_int(rt);
+                let list = rt.get_mut(&lst.list).unwrap();
+                if let Expr::Block(list) = list {
+                    if let Some(new_value) = &lst.new_value {
+                        if index < 0.0 {
+                            list.exprs.push(new_value.clone());
+                        } else {
+                            todo!("pushing in middle not implemented")
+                        }
+                    }
+                    Expr::Nil
+                } else {
+                    panic!("{} not a list", lst.list)
+                }
+            }
+
             Expr::Drop(what) => {
                 for e in &what.ids {
                     match e {
