@@ -73,6 +73,21 @@
     list
 })
 
+#func decl(partition {
+    // NOTE: lambdas/blocks may capture variables from
+    // another scope if they are called. So you gotta name
+    // things differently in order to avoid conflicts (overriding
+    // a variable with another one).
+    // This is my fault and a limitation of the language.
+    #const decl(_cb r0)
+    #const decl(xs r1)
+
+    decl(r {})
+    lst::push(r -1 filter(_cb xs))
+    lst::push(r -1 filter({ not(_cb(r0)) } xs))
+    r
+})
+
 #func decl(all {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -89,18 +104,25 @@
     gr(lst::len(ys) 0)
 })
 
+decl(pred { eq(mod(r0 2) 0) })
+
 decl(test { 1 2 3 4 5 })
 print("list is: ")
 print_list(test)
 
 print("does an element satisfy the predicate? ")
-println(any({eq(mod(r0 2) 0)} test))
+println(any(pred test))
 
 print("do all elements satisfy the predicate? ")
-println(all({eq(mod(r0 2) 0)} test))
+println(all(pred test))
 
 print("elements that satisfy the predicate: ")
-print_list(filter( { eq(mod(r0 2) 0) } test))
+print_list(filter(pred test))
+
+decl(part partition(pred test))
+// print_list(lst::get(part 0))
+print("elements that don't satisfy the predicate: ")
+print_list(lst::get(part 1))
 
 foldl({ sub(r0 r1) } 0 test)
 
