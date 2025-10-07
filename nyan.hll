@@ -27,6 +27,8 @@
     res
 })
 
+// Returns list obtained by applying a function to
+// each element of xs.
 #func decl(map {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -42,6 +44,8 @@
     list
 })
 
+// Returns the first element in a list that satisfies
+// a predicate. Returns Nil in case there aren't any.
 #func decl(find {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -57,6 +61,8 @@
     r
 })
 
+// Returns a list of elements from the input list that
+// satisfy the predicate.
 #func decl(filter {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -73,6 +79,8 @@
     list
 })
 
+// Returns a list of elements satisfying the predicate, and
+// and a list of those don't.
 #func decl(partition {
     // NOTE: lambdas/blocks may capture variables from
     // another scope if they are called. So you gotta name
@@ -88,6 +96,7 @@
     r
 })
 
+// Returns whether all elements in xs satisfy the predicate.
 #func decl(all {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -96,6 +105,7 @@
     eq(lst::len(xs) lst::len(ys))
 })
 
+// Returns whether any element in xs satisfies the predicate.
 #func decl(any {
     #const decl(cb r0)
     #const decl(xs r1)
