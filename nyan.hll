@@ -1,0 +1,48 @@
+#func decl(neq { not(eq(r0 r1)) })
+#func decl(ge { or(gr(r0 r1) eq(r0 r1)) })
+#func decl(le { or(lt(r0 r1) eq(r0 r1)) })
+
+#func decl(print_list {
+    decl(i 0)
+    loop(lt(i lst::len(r0)) {
+        print(lst::get(r0 i) " ")
+        asn(i add(i 1))
+    })
+    println()
+})
+
+#func decl(foldl {
+    #const decl(cb r0)
+    #const decl(x r1)
+    #const decl(xs r2)
+    #const decl(len lst::len(xs))
+    #typed decl(res x)
+
+    decl(i 0)
+    loop(lt(i len) {
+        asn(res cb(res lst::get(xs i)))
+        asn(i add(i 1))
+    })
+
+    res
+})
+
+#func decl(map {
+    #const decl(cb r0)
+    #const decl(xs r1)
+    #const decl(len lst::len(xs))
+
+    decl(list {})
+    decl(i 0)
+    loop(lt(i len) {
+        lst::push(list -1 cb(lst::get(xs i)))
+        asn(i add(i 1))
+    })
+
+    list
+})
+
+decl(test { 1 2 3 4 5 })
+print_list(map( { add(r0 1) } test))
+foldl({ sub(r0 r1) } 0 test)
+
