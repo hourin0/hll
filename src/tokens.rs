@@ -17,6 +17,10 @@ pub enum Tokens {
     #[token("false", |_| false)]
     Bool(bool),
 
+    #[token("nil")]
+    #[token("Nil")]
+    Nil,
+
     #[regex(r"-?[0-9]*\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
     Number(f32),
 

@@ -10,6 +10,7 @@ endif
 syn keyword hKeyword decl if loop asn drop
 syn match hTag /#\w\+/
 syn match hNumber /\v(\d+(\.\d+)?)/
+syn keyword hNil nil Nil
 syn match hString /"[^"]*"/
 syn keyword hBoolean true false
 syn match hIdentifier /\v[a-zA-Z_][0-9a-zA-Z_\-\+]*/
@@ -29,6 +30,7 @@ hi def link hTag PreProc
 hi def link hNumber Number
 hi def link hString String
 hi def link hBoolean Boolean
+hi def link hNil Constant
 hi def link hNamespace Constant
 hi def link hIdentifier Identifier
 hi def link hParen Delimiter

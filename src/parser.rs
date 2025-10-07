@@ -195,6 +195,8 @@ impl Parser {
 
             Some(Tokens::Bool(b)) => Ok(Expr::Boolean(*b)),
 
+            Some(Tokens::Nil) => Ok(Expr::Nil),
+
             Some(Tokens::StringLiteral(string)) =>
                 Ok(Expr::String(string.to_owned())),
 
