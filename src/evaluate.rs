@@ -98,11 +98,14 @@ impl Expr {
             // TODO: to eval or not to eval
             Expr::ListAsn(lst) => {
                 let index = lst.index.eval_to_int(rt) as usize;
+                let new_expr = if let Some(v) = &lst.new_value {
+                    v.eval(rt)
+                } else {
+                    Expr::Nil
+                };
                 let list = rt.get_mut(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
-                    if let Some(new_value) = &lst.new_value {
-                        list.exprs[index] = new_value.to_owned();
-                    }
+                    list.exprs[index] = new_expr.to_owned();
                     Expr::Nil
                 } else {
                     panic!("{} not a list", lst.list)
@@ -111,14 +114,17 @@ impl Expr {
 
             Expr::ListPush(lst) => {
                 let index = lst.index.eval_to_int(rt);
+                let new_expr = if let Some(v) = &lst.new_value {
+                    v.eval(rt)
+                } else {
+                    Expr::Nil
+                };
                 let list = rt.get_mut(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
-                    if let Some(new_value) = &lst.new_value {
-                        if index < 0.0 {
-                            list.exprs.push(new_value.clone());
-                        } else {
-                            todo!("pushing in middle not implemented")
-                        }
+                    if index < 0.0 {
+                        list.exprs.push(new_expr.clone());
+                    } else {
+                        todo!("pushing in middle not implemented")
                     }
                     Expr::Nil
                 } else {
