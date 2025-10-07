@@ -42,6 +42,21 @@
     list
 })
 
+#func decl(find {
+    #const decl(cb r0)
+    #const decl(xs r1)
+
+    decl(i 0)
+    decl(r nil)
+    loop(and(not(r) lt(i lst::len(xs))) {
+        decl(x lst::get(xs i))
+        if(cb(x) asn(r x))
+        asn(i add(i 1))
+    })
+
+    r
+})
+
 #func decl(filter {
     #const decl(cb r0)
     #const decl(xs r1)
@@ -59,6 +74,7 @@
 })
 
 decl(test { 1 2 3 4 5 })
+println(find({ eq(r0 3) } test))
 print_list(filter( { eq(mod(r0 2) 0) } test))
 foldl({ sub(r0 r1) } 0 test)
 
