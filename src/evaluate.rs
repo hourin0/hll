@@ -74,6 +74,15 @@ impl Expr {
 
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
         match self {
+            Expr::ListLen(lst) => {
+                let list = rt.get(&lst.list).unwrap();
+                if let Expr::Block(list) = list {
+                    Expr::Number(list.exprs.len() as f32)
+                } else {
+                    panic!("{} not a list", lst.list)
+                }
+            }
+
             Expr::ListGet(lst) => {
                 let index = lst.index.eval_to_int(rt) as usize;
                 let list = rt.get(&lst.list).unwrap();

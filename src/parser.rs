@@ -43,7 +43,7 @@ impl Parser {
         };
 
         let index = match self.peek() {
-            Some(Tokens::ParenClose) => return Err("index is required"),
+            Some(Tokens::ParenClose) => Expr::Nil,
             _ => self.parse_strip().unwrap()
         };
 
@@ -212,6 +212,9 @@ impl Parser {
 
             Some(Tokens::ListAsn) =>
                 Ok(Expr::ListAsn(self.parse_listop().unwrap())),
+
+            Some(Tokens::ListLen) =>
+                Ok(Expr::ListLen(self.parse_listop().unwrap())),
 
             Some(Tokens::Loop) => {
                 self.expect(&Tokens::ParenOpen).unwrap();
