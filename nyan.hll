@@ -73,8 +73,34 @@
     list
 })
 
+#func decl(all {
+    #const decl(cb r0)
+    #const decl(xs r1)
+
+    decl(ys filter(cb xs))
+    eq(lst::len(xs) lst::len(ys))
+})
+
+#func decl(any {
+    #const decl(cb r0)
+    #const decl(xs r1)
+
+    decl(ys filter(cb xs))
+    gr(lst::len(ys) 0)
+})
+
 decl(test { 1 2 3 4 5 })
-println(find({ eq(r0 3) } test))
+print("list is: ")
+print_list(test)
+
+print("does an element satisfy the predicate? ")
+println(any({eq(mod(r0 2) 0)} test))
+
+print("do all elements satisfy the predicate? ")
+println(all({eq(mod(r0 2) 0)} test))
+
+print("elements that satisfy the predicate: ")
 print_list(filter( { eq(mod(r0 2) 0) } test))
+
 foldl({ sub(r0 r1) } 0 test)
 
