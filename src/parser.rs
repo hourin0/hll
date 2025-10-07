@@ -174,6 +174,11 @@ impl Parser {
                 Some(Tokens::Tag(tagstr)) => {
                     let parsed = Self::parse_tag(tagstr)?;
                     if let Some(tag) = parsed {
+                        if tag == TagTokens::Function {
+                            tags.push(TagTokens::Immutable);
+                            tags.push(TagTokens::NoDrop);
+                            tags.push(TagTokens::NoShadow);
+                        }
                         tags.push(tag);
                     }
                 }
@@ -286,9 +291,11 @@ impl Parser {
     pub fn parse(&mut self) -> Result<TaggedExpr, &'static str> {
         let tags = self.parse_tags()?;
 
+        /*
         if tags.len() > 0 {
             println!("attached tags {:?}", tags);
         }
+        */
 
         let mut expr = self.parse_primary()?;
 
