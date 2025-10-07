@@ -6,17 +6,20 @@ cargo install --path .
 ```
 
 ## Usage
+**UPDATE:** thanks to the `clap` crate, you can use the `-h` or `--help` cli
+option to get a list of useful things.
+
 The hll interpreter by default reads from STDIN, parses then executes one
 single statement/expression, and exits.
 
 For reading a source code file:
 ```
-cat source.hll | hll
+hll <source> <options>
 ```
 
 In case you haven't installed hll yet:
 ```
-cat source.hll | cargo run
+cargo run -- <source> <options>
 ```
 
 ## Features
@@ -66,11 +69,21 @@ block. Including code blocks of a function.
 - `if(condition if-true else)`: branching. The `else` is optional.
 - `loop(condition do)`: loop.
 - `lst::get(list index)`: retrieve an expression from a block.
+- `lst::len(list)`: get block length.
+- `lst::push(list index expr)`: pushes an expression at specific index.
+  **Note:** use -1 to append. Pushing in the middle isn't implemented.
 - `lst::asn(list index new-expr)`: replaces an expression from a block with a
   new one (not yet implemented).
 
 There are more built-in functions for arithmetics and logic operations. You can
 check the examples in `test/`.
+
+### Tags
+Tags in HLL begins with `#`. You can have multiple tags on the same line, and
+multiple tags per expression.
+
+You can use tags to specify how variables/bindings/expressions should
+behave. Commonly used tags are `func`, `const`, `no_drop`, `typed`.
 
 ## Why
 fun and torture
