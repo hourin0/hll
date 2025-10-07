@@ -19,3 +19,14 @@ pub enum TagTokens {
     NoShadow,
 }
 
+impl TagTokens {
+    pub fn implications(&self) -> Vec<TagTokens> {
+        match self {
+            TagTokens::Function =>
+                vec![Self::NoDrop, Self::Immutable],
+
+            _ => vec![self.clone()],
+        }
+    }
+}
+

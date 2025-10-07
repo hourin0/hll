@@ -174,12 +174,7 @@ impl Parser {
                 Some(Tokens::Tag(tagstr)) => {
                     let parsed = Self::parse_tag(tagstr)?;
                     if let Some(tag) = parsed {
-                        if tag == TagTokens::Function {
-                            tags.push(TagTokens::Immutable);
-                            tags.push(TagTokens::NoDrop);
-                            tags.push(TagTokens::NoShadow);
-                        }
-                        tags.push(tag);
+                        tags.extend(tag.implications());
                     }
                 }
 
