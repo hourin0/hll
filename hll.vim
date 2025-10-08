@@ -9,7 +9,7 @@ endif
 
 syn keyword hKeyword decl if loop asn drop
 syn match hTag /#\w\+/
-syn match hInclude /%\w\+/
+syn match hInclude /\v\%[^[:space:]%]+/ " what the heck "
 syn match hNumber /\v(\d+(\.\d+)?)/
 syn keyword hNil nil Nil
 syn match hString /"[^"]*"/
