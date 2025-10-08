@@ -94,10 +94,9 @@ impl Expr {
                     }
                 };
 
-                let mut rt = RuntimeDict::new();
                 let mut final_expr = Self::Nil;
                 for expr in exprs {
-                    final_expr = expr.eval(&mut rt);
+                    final_expr = expr.eval(rt);
                 }
 
                 final_expr
