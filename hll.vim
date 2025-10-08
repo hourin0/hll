@@ -9,6 +9,7 @@ endif
 
 syn keyword hKeyword decl if loop asn drop
 syn match hTag /#\w\+/
+syn match hInclude /%\w\+/
 syn match hNumber /\v(\d+(\.\d+)?)/
 syn keyword hNil nil Nil
 syn match hString /"[^"]*"/
@@ -27,6 +28,7 @@ syn keyword hBuiltins eq gr lt
 hi def link hBuiltins Function
 hi def link hKeyword Keyword
 hi def link hTag PreProc
+hi def link hInclude Include
 hi def link hNumber Number
 hi def link hString String
 hi def link hBoolean Boolean
