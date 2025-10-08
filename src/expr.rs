@@ -44,10 +44,17 @@ pub struct ListOp {
     pub new_value: Option<Expr>,
 }
 
+#[derive(Debug, Clone)]
+pub struct IncludeSrc {
+    pub file: String,
+}
+
 #[derive(Debug, Default, Clone)]
 pub enum Expr {
     #[default]
     Nil,
+
+    IncludeSrc(IncludeSrc),
 
     Identifier(String),
     Boolean(bool),

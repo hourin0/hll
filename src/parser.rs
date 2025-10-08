@@ -189,8 +189,13 @@ impl Parser {
 
     fn parse_primary(&mut self) -> Result<Expr, &'static str> {
         match self.next() {
-            // Ignore comment (and macros, for now)
-            Some(Tokens::Comment)  => Ok(Expr::Nil),
+            Some(Tokens::Comment) => Ok(Expr::Nil),
+
+            Some(Tokens::Include(file)) => Ok(Expr::IncludeSrc(
+                IncludeSrc {
+                    file: file.to_owned()
+                })),
+
             Some(Tokens::Tag(_)) => Err("tags not allowed in primary exprs"),
 
             Some(Tokens::Bool(b)) => Ok(Expr::Boolean(*b)),

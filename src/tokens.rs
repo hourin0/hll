@@ -6,6 +6,13 @@ pub enum Tokens {
     #[regex("//.*")]
     Comment,
 
+    #[regex(r"%[^\s%]*", |x| {
+        let mut file = x.slice().to_owned();
+        file.remove(0);
+        file
+    })]
+    Include(String),
+
     #[regex(r"#[^\s#]*", |x| {
         let mut tagstr = x.slice().to_owned();
         tagstr.remove(0);
@@ -21,7 +28,7 @@ pub enum Tokens {
     #[token("Nil")]
     Nil,
 
-    #[regex(r"-?[0-9]*\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
+    #[regex(r"-?[0-9]+\.?[0-9]*", |x| x.slice().parse::<f32>().unwrap())]
     Number(f32),
 
     #[regex("\"[^\"]*\"", |x| {

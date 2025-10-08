@@ -1,4 +1,7 @@
-use crate::{builtin::run_builtin_functions, expr::*, runtime::RuntimeDict};
+use std::fs;
+use logos::Logos;
+
+use crate::{builtin::run_builtin_functions, expr::*, parser::Parser, runtime::RuntimeDict, tokens};
 
 impl TaggedExpr {
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
@@ -74,6 +77,32 @@ impl Expr {
 
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
         match self {
+            Expr::IncludeSrc(src) => {
+                fs::exists(&src.file).expect("file not found");
+                let src = fs::read_to_string(&src.file).unwrap();
+
+                let ops: Vec<_> = tokens::Tokens::lexer(&src)
+                    .collect::<Result<_, _>>()
+                    .unwrap();
+
+                let mut parser = Parser::new(ops);
+                let exprs = match parser.parse_top_level() {
+                    Ok(exprs) => exprs,
+                    Err(what) => {
+                        eprintln!("{}", what);
+                        panic!()
+                    }
+                };
+
+                let mut rt = RuntimeDict::new();
+                let mut final_expr = Self::Nil;
+                for expr in exprs {
+                    final_expr = expr.eval(&mut rt);
+                }
+
+                final_expr
+            }
+
             Expr::ListLen(lst) => {
                 let list = rt.get(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
