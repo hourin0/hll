@@ -2,16 +2,19 @@ use std::collections::HashMap;
 
 use crate::{expr::{Expr, TaggedExpr}, tags::TagTokens};
 
+pub type ScopeLevel = HashMap<String, TaggedExpr>;
+
 pub struct RuntimeDict {
-    entries: Vec<HashMap<String, TaggedExpr>>,
+    entries: Vec<ScopeLevel>,
     level: usize,
 }
 
 impl RuntimeDict {
     pub fn new() -> Self {
-        let mut entries: Vec<HashMap<String, TaggedExpr>> = Vec::new();
-        entries.push(HashMap::default());
-        RuntimeDict { entries, level: 0 }
+        RuntimeDict {
+            entries: vec![ScopeLevel::default()],
+            level: 0
+        }
     }
 
     pub fn get(&self, name: &str) -> Option<&Expr> {
@@ -51,11 +54,10 @@ impl RuntimeDict {
                 if tags.contains(&TagTokens::Immutable) {
                     return Err("immutable");
                 }
-                else if tags.contains(&TagTokens::Typed) {
-                    if !e.same_variant(&expr.expr) {
+                else if tags.contains(&TagTokens::Typed)
+                    && !e.same_variant(&expr.expr) {
                         return Err("typed");
                     }
-                }
 
                 let expr = TaggedExpr::attach_tags(e, tags);
                 self.entries[level].insert(name, expr);
@@ -74,11 +76,10 @@ impl RuntimeDict {
     pub fn set(&mut self, name: String, e: TaggedExpr)
         -> Result<(), &'static str> {
         for level in 0..=self.level {
-            if let Some(expr) = self.entries[level].get(&name) {
-                if expr.tags().contains(&TagTokens::NoShadow) {
+            if let Some(expr) = self.entries[level].get(&name)
+                && expr.tags().contains(&TagTokens::NoShadow) {
                     return Err("no shadow")
                 }
-            }
         }
 
         self.entries[self.level].insert(name, e);

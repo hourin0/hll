@@ -1,7 +1,7 @@
 use crate::{expr::{Expr, FnCall}, runtime::RuntimeDict};
 
 pub fn run_builtin_functions(
-    call: &Box<FnCall>,
+    call: &FnCall,
     rt: &mut RuntimeDict) -> Option<Expr> {
     let Expr::Identifier(iden) = &call.callee else {
         return None
