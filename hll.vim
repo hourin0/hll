@@ -20,6 +20,7 @@ syn match hComment /\/\/.*/
 syn region hParen matchgroup=hParen start="(" end=")" contains=TOP,hParen
 syn region hBrace matchgroup=hBrace start="{" end="}" contains=TOP,hBrace
 
+syn keyword hBuiltins type
 syn keyword hBuiltins print println
 syn keyword hBuiltins add sub mul div mod
 syn keyword hBuiltins and or not

@@ -8,6 +8,23 @@ pub fn run_builtin_functions(
     };
 
     match iden.as_str() {
+        "type" => {
+            let arg = call.args.first()
+                .unwrap_or(&Expr::Nil)
+                .eval(rt);
+
+            let num = match arg {
+                Expr::Boolean(_) => 3,
+                Expr::String(_) => 2,
+                Expr::Number(_) => 1,
+                Expr::Nil => 0,
+
+                _ => -1,
+            };
+
+            Some(Expr::Number(num as f32))
+        }
+
         "print" => {
             for arg in &call.args {
                 print!("{}", arg.eval(rt))
