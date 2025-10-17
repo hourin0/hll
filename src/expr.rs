@@ -93,6 +93,13 @@ impl PartialEq for Expr {
                 }
             }
 
+            Self::String(n) => {
+                match other {
+                    Self::String(m) => n == m,
+                    _ => panic!("cannot compare with different expr type")
+                }
+            }
+
             Self::Boolean(n) => {
                 match other {
                     Self::Boolean(m) => n == m,
