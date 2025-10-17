@@ -1,7 +1,12 @@
 use std::fs;
 use logos::Logos;
 
-use crate::{builtin::run_builtin_functions, expr::*, parser::Parser, runtime::RuntimeDict, tokens};
+use crate::{
+    builtin::run_builtin_functions,
+    expr::*,
+    parser::Parser, tokens,
+    runtime::RuntimeDict
+};
 
 impl TaggedExpr {
     pub fn eval(&self, rt: &mut RuntimeDict) -> Expr {
@@ -106,6 +111,8 @@ impl Expr {
                 let list = rt.get(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
                     Expr::Number(list.exprs.len() as f32)
+                } else if let Expr::String(string) = list {
+                    Expr::Number(string.len() as f32)
                 } else {
                     panic!("{} not a list", lst.list)
                 }
@@ -118,6 +125,11 @@ impl Expr {
                     list.exprs.get(index).cloned()
                         .ok_or("out of bound")
                         .unwrap()
+                } else if let Expr::String(string) = list {
+                    let char = string.chars().nth(index)
+                        .unwrap()
+                        .to_string();
+                    Expr::String(char)
                 } else {
                     panic!("{} not a list", lst.list)
                 }
@@ -131,10 +143,13 @@ impl Expr {
                 } else {
                     Expr::Nil
                 };
+
                 let list = rt.get_mut(&lst.list).unwrap();
                 if let Expr::Block(list) = list {
                     list.exprs[index] = new_expr.to_owned();
                     Expr::Nil
+                } else if let Expr::String(_) = list {
+                    todo!("please wait til i implemented chars")
                 } else {
                     panic!("{} not a list", lst.list)
                 }
